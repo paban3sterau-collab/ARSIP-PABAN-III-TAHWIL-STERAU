@@ -74,12 +74,19 @@ body {
   flex: 1 1 380px;
 }
 
-.header-img {
-  width: 56px;
-  height: 56px;
+.emblem-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.emblem-img {
+  width: 54px;
+  height: 54px;
   flex-shrink: 0;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: 50%;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--garis);
   padding: 5px;
