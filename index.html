@@ -14,13 +14,39 @@
     <!-- HEADER -->
     <header class="top-header">
       <div class="header-inner">
-        <div class="brand-emblem" title="Logo SBP - Paban III / Tahwil Sterau">
-          <img
-            src="logo-sbp.png"
-            alt="Logo SBP"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-          />
-          <span class="emblem-fallback">SBP</span>
+        <div class="emblem-strip" aria-label="Lambang Satuan dan Program">
+          <div class="emblem-box" title="Logo SBP">
+            <img
+              src="logo-sbp.png"
+              alt="Logo SBP"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <span class="emblem-fallback">SBP</span>
+          </div>
+          <div class="emblem-box" title="Lambang Kodau I">
+            <img
+              src="Lambang_Koopsau_I.png.PNG"
+              alt="Lambang Kodau I"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <span class="emblem-fallback">KODAU I</span>
+          </div>
+          <div class="emblem-box" title="Lambang Kodau II">
+            <img
+              src="Lambang_Kodau II_.png"
+              alt="Lambang Kodau II"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <span class="emblem-fallback">KODAU II</span>
+          </div>
+          <div class="emblem-box" title="Lambang Kodau III">
+            <img
+              src="Lambang_Kodau III_.png"
+              alt="Lambang Kodau III"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <span class="emblem-fallback">KODAU III</span>
+          </div>
         </div>
 
         <div class="header-title-group">
@@ -88,7 +114,7 @@
         <div>
           <h2 id="formTitle">Tambah Arsip Kegiatan Baru</h2>
           <p id="adminSessionInfo" class="admin-note">
-            Login aktif sebagai ID: <strong>paban3sterau</strong>
+            Mode Admin Aktif — Perubahan otomatis disimpan &amp; disinkronkan.
           </p>
         </div>
         <div class="admin-toolbar">
@@ -142,7 +168,7 @@
 
           <div class="form-group">
             <label for="locationUnit">Satuan / Lokasi Wilayah</label>
-            <input type="text" id="locationUnit" placeholder="Contoh: Mabesau / Sterau / Wilayah Binaan" />
+            <input type="text" id="locationUnit" placeholder="Contoh: Kodau I / Kodau II / Kodau III / Mabesau" />
           </div>
         </div>
 
@@ -153,14 +179,24 @@
           </div>
 
           <div class="form-group">
-            <label for="fileAttachment">Upload File Lampiran (PDF, Gambar, Dokumen, dsb.)</label>
-            <input
-              type="file"
-              id="fileAttachment"
-              accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
-            />
-            <small id="currentAttachmentLabel" class="hint-text">Belum ada file dipilih (maks. disarankan &lt; 2.5 MB untuk sinkronisasi KV).</small>
+            <label for="emblemPreset">Lambang Satuan pada Kartu Arsip</label>
+            <select id="emblemPreset">
+              <option value="logo-sbp.png">Logo SBP (logo-sbp.png)</option>
+              <option value="Lambang_Koopsau_I.png.PNG">Lambang Kodau I</option>
+              <option value="Lambang_Kodau II_.png">Lambang Kodau II</option>
+              <option value="Lambang_Kodau III_.png">Lambang Kodau III</option>
+            </select>
           </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fileAttachment">Upload File Lampiran (PDF, Gambar, Dokumen, dsb.)</label>
+          <input
+            type="file"
+            id="fileAttachment"
+            accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+          />
+          <small id="currentAttachmentLabel" class="hint-text">Belum ada file dipilih (maks. disarankan &lt; 2.5 MB untuk sinkronisasi KV).</small>
         </div>
 
         <div class="form-group">
@@ -198,7 +234,7 @@
     <main id="archiveList" class="archive-grid" aria-live="polite"></main>
   </div>
 
-  <!-- MODAL LOGIN ADMIN (ID & PASSWORD) -->
+  <!-- MODAL LOGIN ADMIN -->
   <div id="loginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
     <div class="modal-card">
       <div class="modal-header">
@@ -211,12 +247,11 @@
         </p>
         <div class="form-group">
           <label for="adminIdInput">ID Admin</label>
-          <input type="text" id="adminIdInput" placeholder="Masukkan ID Admin" required />
+          <input type="text" id="adminIdInput" autocomplete="username" required />
         </div>
         <div class="form-group">
           <label for="adminPasswordInput">Password Admin</label>
-          <input type="password" id="adminPasswordInput" placeholder="Masukkan Password Admin" required />
-          <small class="hint-text">ID Default: <code>paban3sterau</code> • Password Default: <code>paban3sterau</code></small>
+          <input type="password" id="adminPasswordInput" autocomplete="current-password" required />
         </div>
         <p id="loginError" class="error-text hidden">ID Admin atau Password salah. Silakan coba kembali.</p>
         <div class="modal-actions">
