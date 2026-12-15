@@ -394,6 +394,8 @@ function bindEvents() {
     });
   });
 
+  document.getElementById("btnGuideModal").addEventListener("click", () => openModal("guideModal"));
+
   document.querySelectorAll(".cat-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
