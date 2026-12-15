@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arsip Kegiatan PABAN III / TAHWIL STERAU</title>
+  <title>Arsip Kegiatan Program PABAN III / TAHWIL STERAU</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -11,28 +11,34 @@
   <div class="bg-overlay" aria-hidden="true"></div>
 
   <div class="app-wrapper">
+    <!-- HEADER -->
     <header class="top-header">
       <div class="header-brand">
         <img
           src="logo-sbp.png"
           alt="PABAN III / TAHWIL STERAU"
-          class="brand-emblem"
+          class="header-emblem"
           onerror="this.style.display='none';"
         />
         <div>
           <p class="eyebrow">PABAN III / TAHWIL STERAU</p>
           <h1>ARSIP KEGIATAN PROGRAM PABAN III / TAHWIL STERAU</h1>
+          <p class="subtitle">
+            Semarak Dirgantara • Bintahwil • Ketahanan Pangan • Arsip Juknis • Doktrin Kompi Produksi Ketahanan Pangan
+          </p>
         </div>
       </div>
 
       <div class="header-controls">
-        <span id="syncBadge" class="badge-sync">Mode Lokal</span>
+        <span id="syncBadge" class="sync-pill">Mode Lokal</span>
+        <button type="button" id="btnGuideModal" class="btn btn-ghost">Panduan</button>
         <button type="button" id="btnWorkerModal" class="btn btn-ghost">Worker</button>
         <button type="button" id="btnAdminModal" class="btn btn-gold">Login Admin</button>
       </div>
     </header>
 
-    <nav class="category-bar" aria-label="Kategori Kegiatan">
+    <!-- KATEGORI -->
+    <nav class="category-bar" aria-label="Kategori Program">
       <button type="button" class="cat-btn active" data-category="ALL">Semua</button>
       <button type="button" class="cat-btn" data-category="SEMARAK DIRGANTARA">SEMARAK DIRGANTARA</button>
       <button type="button" class="cat-btn" data-category="BINTAHWIL">BINTAHWIL</button>
@@ -43,9 +49,13 @@
       </button>
     </nav>
 
-    <section id="adminPanel" class="admin-panel hidden">
+    <!-- PANEL ADMIN -->
+    <section id="adminPanel" class="admin-panel hidden" aria-label="Panel Admin">
       <div class="admin-top">
-        <h2 id="formHeading">Tambah Arsip Kegiatan</h2>
+        <div>
+          <h2 id="formHeading">Tambah Arsip Kegiatan</h2>
+          <p class="muted">Kelola arsip, unggah file lampiran, atau sinkronkan data ke cloud.</p>
+        </div>
         <div class="admin-actions">
           <button type="button" id="btnSyncNow" class="btn btn-ghost btn-sm">Sinkronkan</button>
           <button type="button" id="btnChangePass" class="btn btn-ghost btn-sm">Ganti Password</button>
@@ -61,7 +71,7 @@
 
         <div class="grid-2">
           <div class="field">
-            <label for="categoryInput">Kategori</label>
+            <label for="categoryInput">Kategori Program</label>
             <select id="categoryInput" required>
               <option value="SEMARAK DIRGANTARA">SEMARAK DIRGANTARA</option>
               <option value="BINTAHWIL">BINTAHWIL</option>
@@ -72,7 +82,7 @@
           </div>
 
           <div class="field">
-            <label for="dateInput">Tanggal</label>
+            <label for="dateInput">Tanggal Kegiatan / Dokumen</label>
             <input type="date" id="dateInput" required />
           </div>
         </div>
@@ -80,7 +90,7 @@
         <div class="grid-2">
           <div class="field">
             <label for="titleInput">Judul Kegiatan / Dokumen</label>
-            <input type="text" id="titleInput" placeholder="Masukkan judul arsip" required />
+            <input type="text" id="titleInput" placeholder="Contoh: Rapat Koordinasi Ketahanan Pangan" required />
           </div>
 
           <div class="field">
@@ -90,14 +100,14 @@
         </div>
 
         <div class="field">
-          <label for="fileInput">Upload File (PDF, Gambar, Dokumen, Teks)</label>
+          <label for="fileInput">Upload File Lampiran (PDF, Gambar, Dokumen, Teks)</label>
           <input type="file" id="fileInput" />
           <small id="fileInfo" class="muted">Belum ada file dipilih.</small>
         </div>
 
         <div class="field">
-          <label for="descInput">Keterangan</label>
-          <textarea id="descInput" rows="3" placeholder="Tuliskan uraian singkat kegiatan atau dokumen" required></textarea>
+          <label for="descInput">Keterangan / Ringkasan</label>
+          <textarea id="descInput" rows="3" placeholder="Tuliskan uraian singkat kegiatan atau isi dokumen" required></textarea>
         </div>
 
         <div class="form-buttons">
@@ -107,11 +117,17 @@
       </form>
     </section>
 
+    <!-- PENCARIAN -->
     <section class="search-bar">
-      <input type="search" id="searchInput" placeholder="Cari arsip berdasarkan judul, nomor dokumen, atau keterangan..." />
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Cari arsip berdasarkan judul, nomor dokumen, nama file, atau keterangan..."
+      />
     </section>
 
-    <main id="archiveList" class="archive-list"></main>
+    <!-- DAFTAR ARSIP -->
+    <main id="archiveList" class="archive-list" aria-live="polite"></main>
   </div>
 
   <!-- MODAL LOGIN -->
@@ -168,17 +184,18 @@
   <div id="workerModal" class="modal hidden">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>URL Cloudflare Worker</h3>
+        <h3>Konfigurasi Cloudflare Worker</h3>
         <button type="button" class="close-btn" data-close="workerModal">&times;</button>
       </div>
       <form id="workerForm">
         <div class="field">
-          <label for="workerUrlInput">Endpoint Worker</label>
+          <label for="workerUrlInput">URL Cloudflare Worker</label>
           <input type="url" id="workerUrlInput" placeholder="https://nama-worker.akun.workers.dev" />
+          <small class="muted">Kosongkan bila ingin memakai penyimpanan browser lokal.</small>
         </div>
         <p id="workerMsg" class="muted"></p>
         <div class="modal-foot">
-          <button type="button" id="btnTestWorker" class="btn btn-ghost">Tes</button>
+          <button type="button" id="btnTestWorker" class="btn btn-ghost">Tes Koneksi</button>
           <button type="submit" class="btn btn-gold">Simpan</button>
         </div>
       </form>
@@ -196,6 +213,37 @@
       <div class="modal-foot">
         <button type="button" id="btnPreviewDownload" class="btn btn-gold">Download File</button>
         <button type="button" class="btn btn-ghost" data-close="previewModal">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PANDUAN OPERASIONAL -->
+  <div id="guideModal" class="modal hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-head">
+        <h3>Panduan Mengoperasikan Arsip</h3>
+        <button type="button" class="close-btn" data-close="guideModal">&times;</button>
+      </div>
+      <div class="guide-list">
+        <div class="guide-step">
+          <strong>1. Mencari &amp; Memfilter Arsip</strong>
+          <p>Pilih tab kategori di atas atau ketik kata kunci pada kolom pencarian untuk menyaring kegiatan atau dokumen.</p>
+        </div>
+        <div class="guide-step">
+          <strong>2. Membuka &amp; Mengunduh File</strong>
+          <p>Pada kartu arsip yang memiliki file lampiran, klik <strong>Review</strong> untuk melihat isi file atau <strong>Download</strong> untuk mengunduh.</p>
+        </div>
+        <div class="guide-step">
+          <strong>3. Menambah, Mengedit, &amp; Menghapus (Mode Admin)</strong>
+          <p>Klik <strong>Login Admin</strong>, masukkan ID Admin dan Password Anda, lalu isi formulir untuk menambah arsip baru, klik <strong>Edit</strong> untuk mengubah, atau <strong>Hapus</strong> untuk menghapus.</p>
+        </div>
+        <div class="guide-step">
+          <strong>4. Menghubungkan Cloudflare Worker</strong>
+          <p>Klik <strong>Worker</strong>, masukkan alamat URL Worker Anda, uji koneksi, lalu simpan agar data tersinkronisasi dengan KV.</p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-gold" data-close="guideModal">Mengerti</button>
       </div>
     </div>
   </div>
