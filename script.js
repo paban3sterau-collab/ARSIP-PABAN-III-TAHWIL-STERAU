@@ -4,9 +4,8 @@ const STORAGE_KEYS = {
   WORKER_URL: "paban3_sterau_worker_url_v1"
 };
 
-const ADMIN_ID = "paban3sterau";
 const DEFAULT_ADMIN_PASSWORD = "paban3sterau";
-const DEFAULT_WORKER_URL = "";
+const DEFAULT_WORKER_URL = ""; // Isi URL Worker Anda bila ingin otomatis tersambung saat dibuka
 
 const INITIAL_ARCHIVES = [
   {
@@ -71,7 +70,7 @@ let state = {
   category: "ALL",
   search: "",
   isAdmin: false,
-  previewId: null
+  reviewId: null
 };
 
 async function sha256(text) {
@@ -94,7 +93,7 @@ function saveLocal(items) {
   try {
     localStorage.setItem(STORAGE_KEYS.ARCHIVES, JSON.stringify(items));
   } catch (err) {
-    console.warn("localStorage penuh:", err);
+    console.warn("Penyimpanan lokal penuh:", err);
   }
 }
 
@@ -105,8 +104,8 @@ function loadLocal() {
     return [...INITIAL_ARCHIVES];
   }
   try {
-    const data = JSON.parse(raw);
-    return Array.isArray(data) ? data : [...INITIAL_ARCHIVES];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [...INITIAL_ARCHIVES];
   } catch {
     return [...INITIAL_ARCHIVES];
   }
@@ -118,24 +117,25 @@ function getWorkerUrl() {
     .replace(/\/+$/, "");
 }
 
-function setSyncStatus(online, label) {
-  const badge = document.getElementById("syncBadge");
-  badge.classList.toggle("online", online);
-  badge.textContent = label;
+function setStatusKoneksi(online, label) {
+  const el = document.getElementById("statusKoneksi");
+  el.classList.toggle("online", online);
+  el.textContent = label;
 }
 
 async function syncFromWorker(pushIfEmpty = false) {
   const url = getWorkerUrl();
   if (!url) {
-    setSyncStatus(false, "Mode Lokal");
+    setStatusKoneksi(false, "Mode Lokal");
     return false;
   }
+
   try {
     const res = await fetch(`${url}/api/arsip`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
     const list = Array.isArray(json) ? json : json?.data;
-    if (!Array.isArray(list)) throw new Error("Format tidak valid");
+    if (!Array.isArray(list)) throw new Error("Format respons tidak sesuai");
 
     if (list.length === 0 && pushIfEmpty && state.archives.length > 0) {
       await pushAllWorker(state.archives);
@@ -143,11 +143,12 @@ async function syncFromWorker(pushIfEmpty = false) {
       state.archives = list;
       saveLocal(state.archives);
     }
-    setSyncStatus(true, "Worker Terhubung");
-    renderList();
+
+    setStatusKoneksi(true, "Worker Terhubung");
+    renderArsip();
     return true;
   } catch {
-    setSyncStatus(false, "Lokal");
+    setStatusKoneksi(false, "Mode Lokal");
     return false;
   }
 }
@@ -162,10 +163,10 @@ async function pushAllWorker(items) {
       body: JSON.stringify({ data: items })
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    setSyncStatus(true, "Worker Terhubung");
+    setStatusKoneksi(true, "Worker Terhubung");
     return true;
   } catch {
-    setSyncStatus(false, "Lokal");
+    setStatusKoneksi(false, "Mode Lokal");
     return false;
   }
 }
@@ -180,9 +181,9 @@ async function saveWorkerItem(item) {
       body: JSON.stringify(item)
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    setSyncStatus(true, "Worker Terhubung");
+    setStatusKoneksi(true, "Worker Terhubung");
   } catch {
-    setSyncStatus(false, "Lokal");
+    setStatusKoneksi(false, "Mode Lokal");
   }
 }
 
@@ -194,9 +195,9 @@ async function deleteWorkerItem(id) {
       method: "DELETE"
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    setSyncStatus(true, "Worker Terhubung");
+    setStatusKoneksi(true, "Worker Terhubung");
   } catch {
-    setSyncStatus(false, "Lokal");
+    setStatusKoneksi(false, "Mode Lokal");
   }
 }
 
@@ -218,49 +219,56 @@ function readFile(file) {
   });
 }
 
-function renderList() {
-  const container = document.getElementById("archiveList");
+function renderArsip() {
+  const container = document.getElementById("daftarArsip");
   const q = state.search.trim().toLowerCase();
 
   const items = state.archives.filter((item) => {
-    const matchCat = state.category === "ALL" || item.category === state.category;
-    const text = [item.category, item.title, item.docNumber, item.fileName, item.description, item.date]
+    const cocokKat = state.category === "ALL" || item.category === state.category;
+    const gabungan = [
+      item.category,
+      item.title,
+      item.docNumber,
+      item.fileName,
+      item.description,
+      item.date
+    ]
       .join(" ")
       .toLowerCase();
-    const matchSearch = !q || text.includes(q);
-    return matchCat && matchSearch;
+    const cocokCari = !q || gabungan.includes(q);
+    return cocokKat && cocokCari;
   });
 
   if (items.length === 0) {
-    container.innerHTML = `<div class="empty-box">Belum ada arsip kegiatan yang ditampilkan.</div>`;
+    container.innerHTML = `<div class="kosong-box">Tidak ada arsip yang sesuai dengan pencarian atau kategori.</div>`;
     return;
   }
 
   container.innerHTML = items
     .map((item) => {
-      const hasFile = Boolean(item.fileDataUrl && item.fileName);
+      const adaFile = Boolean(item.fileDataUrl && item.fileName);
       return `
-        <article class="archive-card">
+        <article class="arsip-kartu">
           <div>
-            <span class="cat-tag">${escapeHtml(item.category)}</span>
-            <h3 class="card-title">${escapeHtml(item.title)}</h3>
-            <div class="card-meta">
+            <span class="kat-badge">${escapeHtml(item.category)}</span>
+            <h3 class="kartu-judul">${escapeHtml(item.title)}</h3>
+            <div class="kartu-meta">
               <div>Tanggal: ${escapeHtml(item.date || "-")}</div>
               <div>No. Dokumen: ${escapeHtml(item.docNumber || "-")}</div>
             </div>
-            <p class="card-desc">${escapeHtml(item.description)}</p>
-            <div class="card-file">
-              ${hasFile ? `File: ${escapeHtml(item.fileName)}` : "Tanpa file lampiran"}
+            <p class="kartu-ket">${escapeHtml(item.description)}</p>
+            <div class="kartu-file">
+              ${adaFile ? `Lampiran: ${escapeHtml(item.fileName)}` : "Tanpa file lampiran"}
             </div>
           </div>
 
-          <div class="card-foot">
-            <div class="card-btns">
+          <div class="kartu-bawah">
+            <div class="kartu-tombol">
               ${
-                hasFile
+                adaFile
                   ? `
-                    <button type="button" class="btn btn-gold btn-sm" onclick="previewFile('${escapeHtml(item.id)}')">Review</button>
-                    <button type="button" class="btn btn-ghost btn-sm" onclick="downloadFile('${escapeHtml(item.id)}')">Download</button>
+                    <button type="button" class="btn btn-gold btn-sm" onclick="reviewFile('${escapeHtml(item.id)}')">Review</button>
+                    <button type="button" class="btn btn-light btn-sm" onclick="unduhFile('${escapeHtml(item.id)}')">Download</button>
                   `
                   : ""
               }
@@ -268,9 +276,9 @@ function renderList() {
             ${
               state.isAdmin
                 ? `
-                  <div class="card-btns">
-                    <button type="button" class="btn btn-ghost btn-sm" onclick="editArchive('${escapeHtml(item.id)}')">Edit</button>
-                    <button type="button" class="btn btn-danger btn-sm" onclick="removeArchive('${escapeHtml(item.id)}')">Hapus</button>
+                  <div class="kartu-tombol">
+                    <button type="button" class="btn btn-light btn-sm" onclick="editArsip('${escapeHtml(item.id)}')">Edit</button>
+                    <button type="button" class="btn btn-red btn-sm" onclick="hapusArsip('${escapeHtml(item.id)}')">Hapus</button>
                   </div>
                 `
                 : ""
@@ -282,65 +290,65 @@ function renderList() {
     .join("");
 }
 
-function openModal(id) {
+function bukaModal(id) {
   document.getElementById(id)?.classList.remove("hidden");
 }
 
-function closeModal(id) {
+function tutupModal(id) {
   document.getElementById(id)?.classList.add("hidden");
 }
 
 function resetForm() {
-  document.getElementById("archiveForm").reset();
+  document.getElementById("formArsip").reset();
   document.getElementById("editId").value = "";
-  document.getElementById("oldFileDataUrl").value = "";
-  document.getElementById("oldFileName").value = "";
-  document.getElementById("oldFileType").value = "";
-  document.getElementById("fileInfo").textContent = "Belum ada file dipilih.";
-  document.getElementById("formHeading").textContent = "Tambah Arsip Kegiatan";
-  document.getElementById("btnSaveArchive").textContent = "Simpan Arsip";
-  document.getElementById("btnCancelEdit").classList.add("hidden");
+  document.getElementById("fileLamaDataUrl").value = "";
+  document.getElementById("fileLamaNama").value = "";
+  document.getElementById("fileLamaTipe").value = "";
+  document.getElementById("infoFileTerpilih").textContent = "Belum ada file dipilih.";
+  document.getElementById("judulForm").textContent = "Tambah Arsip Baru";
+  document.getElementById("btnSimpanArsip").textContent = "Simpan Arsip";
+  document.getElementById("btnBatalEdit").classList.add("hidden");
 }
 
-function setAdminMode(active) {
-  state.isAdmin = active;
-  document.getElementById("adminPanel").classList.toggle("hidden", !active);
-  document.getElementById("btnAdminModal").textContent = active ? "Admin Aktif" : "Login Admin";
-  if (!active) resetForm();
-  renderList();
+function setModeAdmin(aktif) {
+  state.isAdmin = aktif;
+  document.getElementById("panelAdmin").classList.toggle("hidden", !aktif);
+  document.getElementById("btnBukaLogin").textContent = aktif ? "Admin Aktif" : "Login Admin";
+  if (!aktif) resetForm();
+  renderArsip();
 }
 
-window.previewFile = function (id) {
+window.reviewFile = function (id) {
   const item = state.archives.find((a) => a.id === id);
   if (!item || !item.fileDataUrl) return;
 
-  state.previewId = id;
-  document.getElementById("previewTitle").textContent = item.fileName || "Review File";
+  state.reviewId = id;
+  document.getElementById("judulReview").textContent = item.fileName || "Review File";
 
   const mime = String(item.fileType || "").toLowerCase();
-  const name = String(item.fileName || "").toLowerCase();
-  const body = document.getElementById("previewBody");
+  const nama = String(item.fileName || "").toLowerCase();
+  const body = document.getElementById("isiReview");
 
-  if (mime.startsWith("image/") || /\.(png|jpg|jpeg|webp|gif)$/.test(name)) {
+  if (mime.startsWith("image/") || /\.(png|jpg|jpeg|webp|gif)$/.test(nama)) {
     body.innerHTML = `<img src="${item.fileDataUrl}" alt="${escapeHtml(item.fileName)}" />`;
-  } else if (mime === "application/pdf" || name.endsWith(".pdf")) {
+  } else if (mime === "application/pdf" || nama.endsWith(".pdf")) {
     body.innerHTML = `<iframe src="${item.fileDataUrl}" title="${escapeHtml(item.fileName)}"></iframe>`;
-  } else if (mime.startsWith("text/") || mime.includes("json") || /\.(txt|csv|json|md)$/.test(name)) {
+  } else if (mime.startsWith("text/") || mime.includes("json") || /\.(txt|csv|json|md)$/.test(nama)) {
     try {
       const b64 = item.fileDataUrl.split(",")[1] || "";
       const txt = decodeURIComponent(escape(atob(b64)));
       body.innerHTML = `<pre>${escapeHtml(txt)}</pre>`;
     } catch {
-      body.innerHTML = `<p class="muted">File teks tidak dapat ditampilkan langsung. Silakan klik Download File.</p>`;
+      body.innerHTML = `<p class="muted">Pratinjau teks tidak tersedia. Silakan klik Download File.</p>`;
     }
   } else {
-    body.innerHTML = `<p class="muted">Pratinjau langsung tidak tersedia untuk jenis file ini. Silakan klik Download File.</p>`;
+    body.innerHTML = `<p class="muted">Pratinjau langsung tidak tersedia untuk format file ini. Silakan klik Download File.</p>`;
   }
 
-  openModal("previewModal");
+  bukaModal("modalReview");
 };
 
-window.downloadFile = function (id) {
+window.unduhFile = function (id) {
   const item = state.archives.find((a) => a.id === id);
   if (!item || !item.fileDataUrl) return;
   const a = document.createElement("a");
@@ -349,43 +357,43 @@ window.downloadFile = function (id) {
   a.click();
 };
 
-window.editArchive = function (id) {
+window.editArsip = function (id) {
   if (!state.isAdmin) return;
   const item = state.archives.find((a) => a.id === id);
   if (!item) return;
 
   document.getElementById("editId").value = item.id;
-  document.getElementById("categoryInput").value = item.category;
-  document.getElementById("dateInput").value = item.date || "";
-  document.getElementById("titleInput").value = item.title || "";
-  document.getElementById("docNumberInput").value = item.docNumber || "";
-  document.getElementById("descInput").value = item.description || "";
-  document.getElementById("oldFileDataUrl").value = item.fileDataUrl || "";
-  document.getElementById("oldFileName").value = item.fileName || "";
-  document.getElementById("oldFileType").value = item.fileType || "";
-  document.getElementById("fileInput").value = "";
-  document.getElementById("fileInfo").textContent = item.fileName
+  document.getElementById("inputKategori").value = item.category;
+  document.getElementById("inputTanggal").value = item.date || "";
+  document.getElementById("inputJudul").value = item.title || "";
+  document.getElementById("inputNomorDok").value = item.docNumber || "";
+  document.getElementById("inputKeterangan").value = item.description || "";
+  document.getElementById("fileLamaDataUrl").value = item.fileDataUrl || "";
+  document.getElementById("fileLamaNama").value = item.fileName || "";
+  document.getElementById("fileLamaTipe").value = item.fileType || "";
+  document.getElementById("inputFile").value = "";
+  document.getElementById("infoFileTerpilih").textContent = item.fileName
     ? `File saat ini: ${item.fileName}`
     : "Belum ada file dipilih.";
 
-  document.getElementById("formHeading").textContent = "Edit Arsip Kegiatan";
-  document.getElementById("btnSaveArchive").textContent = "Update Arsip";
-  document.getElementById("btnCancelEdit").classList.remove("hidden");
-  document.getElementById("adminPanel").scrollIntoView({ behavior: "smooth" });
+  document.getElementById("judulForm").textContent = "Edit Arsip";
+  document.getElementById("btnSimpanArsip").textContent = "Perbarui Arsip";
+  document.getElementById("btnBatalEdit").classList.remove("hidden");
+  document.getElementById("panelAdmin").scrollIntoView({ behavior: "smooth" });
 };
 
-window.removeArchive = async function (id) {
+window.hapusArsip = async function (id) {
   if (!state.isAdmin) return;
   if (!confirm("Hapus arsip ini?")) return;
   state.archives = state.archives.filter((a) => a.id !== id);
   saveLocal(state.archives);
-  renderList();
+  renderArsip();
   await deleteWorkerItem(id);
 };
 
-function bindEvents() {
-  document.querySelectorAll("[data-close]").forEach((btn) => {
-    btn.addEventListener("click", () => closeModal(btn.dataset.close));
+function pasangEvent() {
+  document.querySelectorAll("[data-tutup]").forEach((btn) => {
+    btn.addEventListener("click", () => tutupModal(btn.dataset.tutup));
   });
 
   document.querySelectorAll(".modal").forEach((m) => {
@@ -394,89 +402,84 @@ function bindEvents() {
     });
   });
 
-  document.getElementById("btnGuideModal").addEventListener("click", () => openModal("guideModal"));
-
-  document.querySelectorAll(".cat-btn").forEach((btn) => {
+  document.querySelectorAll(".kat-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".kat-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      state.category = btn.dataset.category;
-      renderList();
+      state.category = btn.dataset.kategori;
+      renderArsip();
     });
   });
 
-  document.getElementById("searchInput").addEventListener("input", (e) => {
+  document.getElementById("inputCari").addEventListener("input", (e) => {
     state.search = e.target.value;
-    renderList();
+    renderArsip();
   });
 
-  document.getElementById("fileInput").addEventListener("change", (e) => {
+  document.getElementById("inputFile").addEventListener("change", (e) => {
     const f = e.target.files?.[0];
-    document.getElementById("fileInfo").textContent = f
+    document.getElementById("infoFileTerpilih").textContent = f
       ? `File dipilih: ${f.name} (${Math.round(f.size / 1024)} KB)`
       : "Belum ada file dipilih.";
   });
 
-  document.getElementById("btnAdminModal").addEventListener("click", () => {
+  document.getElementById("btnBukaLogin").addEventListener("click", () => {
     if (state.isAdmin) {
-      document.getElementById("adminPanel").classList.remove("hidden");
+      document.getElementById("panelAdmin").classList.remove("hidden");
       return;
     }
-    document.getElementById("loginError").classList.add("hidden");
-    document.getElementById("loginForm").reset();
-    openModal("loginModal");
+    document.getElementById("pesanErrorLogin").classList.add("hidden");
+    document.getElementById("formLogin").reset();
+    bukaModal("modalLogin");
   });
 
-  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  document.getElementById("formLogin").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const id = document.getElementById("loginIdInput").value.trim();
-    const pass = document.getElementById("loginPassInput").value;
-    const expectedHash = await getPasswordHash();
-    const inputHash = await sha256(pass);
-
-    if (id === ADMIN_ID && inputHash === expectedHash) {
-      closeModal("loginModal");
-      setAdminMode(true);
+    const pass = document.getElementById("inputPasswordLogin").value;
+    const cocok = (await sha256(pass)) === (await getPasswordHash());
+    if (cocok) {
+      tutupModal("modalLogin");
+      setModeAdmin(true);
     } else {
-      document.getElementById("loginError").classList.remove("hidden");
+      document.getElementById("pesanErrorLogin").classList.remove("hidden");
     }
   });
 
-  document.getElementById("btnLogout").addEventListener("click", () => setAdminMode(false));
+  document.getElementById("btnLogoutAdmin").addEventListener("click", () => setModeAdmin(false));
 
-  document.getElementById("btnChangePass").addEventListener("click", () => {
-    document.getElementById("passError").classList.add("hidden");
-    document.getElementById("passForm").reset();
-    openModal("passModal");
+  document.getElementById("btnGantiPassword").addEventListener("click", () => {
+    document.getElementById("pesanErrorPass").classList.add("hidden");
+    document.getElementById("formGantiPassword").reset();
+    bukaModal("modalPassword");
   });
 
-  document.getElementById("passForm").addEventListener("submit", async (e) => {
+  document.getElementById("formGantiPassword").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const oldPass = document.getElementById("currentPassInput").value;
-    const newPass = document.getElementById("newPassInput").value;
-    const errEl = document.getElementById("passError");
+    const lama = document.getElementById("inputPassLama").value;
+    const baru = document.getElementById("inputPassBaru").value;
+    const errEl = document.getElementById("pesanErrorPass");
 
-    if ((await sha256(oldPass)) !== (await getPasswordHash())) {
+    if ((await sha256(lama)) !== (await getPasswordHash())) {
       errEl.textContent = "Password lama tidak sesuai.";
       errEl.classList.remove("hidden");
       return;
     }
 
-    localStorage.setItem(STORAGE_KEYS.PASSWORD_HASH, await sha256(newPass));
-    closeModal("passModal");
-    alert("Password berhasil diganti.");
+    localStorage.setItem(STORAGE_KEYS.PASSWORD_HASH, await sha256(baru));
+    tutupModal("modalPassword");
+    alert("Password admin berhasil diperbarui.");
   });
 
-  document.getElementById("archiveForm").addEventListener("submit", async (e) => {
+  document.getElementById("formArsip").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!state.isAdmin) return;
 
     const editId = document.getElementById("editId").value.trim();
-    const file = document.getElementById("fileInput").files?.[0];
+    const file = document.getElementById("inputFile").files?.[0];
 
-    let fileDataUrl = document.getElementById("oldFileDataUrl").value || "";
-    let fileName = document.getElementById("oldFileName").value || "";
-    let fileType = document.getElementById("oldFileType").value || "";
+    let fileDataUrl = document.getElementById("fileLamaDataUrl").value || "";
+    let fileName = document.getElementById("fileLamaNama").value || "";
+    let fileType = document.getElementById("fileLamaTipe").value || "";
 
     if (file) {
       fileDataUrl = await readFile(file);
@@ -486,14 +489,14 @@ function bindEvents() {
 
     const record = {
       id: editId || `arsip-${Date.now()}`,
-      category: document.getElementById("categoryInput").value,
-      date: document.getElementById("dateInput").value,
-      title: document.getElementById("titleInput").value.trim(),
-      docNumber: document.getElementById("docNumberInput").value.trim(),
+      category: document.getElementById("inputKategori").value,
+      date: document.getElementById("inputTanggal").value,
+      title: document.getElementById("inputJudul").value.trim(),
+      docNumber: document.getElementById("inputNomorDok").value.trim(),
       fileName,
       fileType,
       fileDataUrl,
-      description: document.getElementById("descInput").value.trim()
+      description: document.getElementById("inputKeterangan").value.trim()
     };
 
     if (editId) {
@@ -504,59 +507,59 @@ function bindEvents() {
 
     saveLocal(state.archives);
     resetForm();
-    renderList();
+    renderArsip();
     await saveWorkerItem(record);
   });
 
-  document.getElementById("btnCancelEdit").addEventListener("click", resetForm);
+  document.getElementById("btnBatalEdit").addEventListener("click", resetForm);
 
-  document.getElementById("btnSyncNow").addEventListener("click", async () => {
+  document.getElementById("btnSinkronSekarang").addEventListener("click", async () => {
     const ok = await syncFromWorker(true);
-    alert(ok ? "Sinkronisasi berhasil." : "Menggunakan data lokal.");
+    alert(ok ? "Data berhasil disinkronkan." : "Data tersimpan di mode lokal.");
   });
 
-  document.getElementById("btnWorkerModal").addEventListener("click", () => {
-    document.getElementById("workerUrlInput").value = getWorkerUrl();
-    document.getElementById("workerMsg").textContent = "";
-    openModal("workerModal");
+  document.getElementById("btnBukaWorker").addEventListener("click", () => {
+    document.getElementById("inputUrlWorker").value = getWorkerUrl();
+    document.getElementById("pesanWorker").textContent = "";
+    bukaModal("modalWorker");
   });
 
-  document.getElementById("btnTestWorker").addEventListener("click", async () => {
-    const url = document.getElementById("workerUrlInput").value.trim().replace(/\/+$/, "");
-    const msg = document.getElementById("workerMsg");
+  document.getElementById("btnTesWorker").addEventListener("click", async () => {
+    const url = document.getElementById("inputUrlWorker").value.trim().replace(/\/+$/, "");
+    const msg = document.getElementById("pesanWorker");
     if (!url) {
-      msg.textContent = "URL kosong (mode lokal aktif).";
+      msg.textContent = "URL kosong — aplikasi memakai penyimpanan lokal browser.";
       return;
     }
     msg.textContent = "Menguji koneksi...";
     try {
       const res = await fetch(`${url}/api/arsip`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      msg.textContent = "Koneksi Worker berhasil.";
+      msg.textContent = "Koneksi berhasil! Endpoint /api/arsip aktif.";
     } catch (err) {
-      msg.textContent = `Gagal: ${err.message}`;
+      msg.textContent = `Gagal terhubung: ${err.message}`;
     }
   });
 
-  document.getElementById("workerForm").addEventListener("submit", async (e) => {
+  document.getElementById("formWorker").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const url = document.getElementById("workerUrlInput").value.trim().replace(/\/+$/, "");
+    const url = document.getElementById("inputUrlWorker").value.trim().replace(/\/+$/, "");
     localStorage.setItem(STORAGE_KEYS.WORKER_URL, url);
-    closeModal("workerModal");
+    tutupModal("modalWorker");
     await syncFromWorker(true);
   });
 
-  document.getElementById("btnPreviewDownload").addEventListener("click", () => {
-    if (state.previewId) downloadFile(state.previewId);
+  document.getElementById("btnUnduhReview").addEventListener("click", () => {
+    if (state.reviewId) unduhFile(state.reviewId);
   });
 }
 
-async function init() {
+async function mulai() {
   await getPasswordHash();
   state.archives = loadLocal();
-  bindEvents();
-  renderList();
+  pasangEvent();
+  renderArsip();
   await syncFromWorker(false);
 }
 
-init();
+mulai();
