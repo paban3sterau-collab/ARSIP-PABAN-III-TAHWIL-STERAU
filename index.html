@@ -14,30 +14,20 @@
     <!-- HEADER -->
     <header class="top-header">
       <div class="header-inner">
-        <div class="emblem-strip" aria-label="Lambang Satuan dan Program">
-          <div class="emblem-box" title="Logo SBP">
-            <img src="logo-sbp.png" alt="Logo SBP" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <span class="emblem-fallback">SBP</span>
-          </div>
-          <div class="emblem-box" title="Lambang Koopsau I">
-            <img src="Lambang_Koopsau_I.png.PNG" alt="Lambang Koopsau I" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <span class="emblem-fallback">KOOPSAU I</span>
-          </div>
-          <div class="emblem-box" title="Lambang Kodau II">
-            <img src="Lambang_Kodau II_.png" alt="Lambang Kodau II" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <span class="emblem-fallback">KODAU II</span>
-          </div>
-          <div class="emblem-box" title="Lambang Kodau III">
-            <img src="Lambang_Kodau III_.png" alt="Lambang Kodau III" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-            <span class="emblem-fallback">KODAU III</span>
-          </div>
+        <div class="brand-emblem" title="Logo SBP - Paban III / Tahwil Sterau">
+          <img
+            src="logo-sbp.png"
+            alt="Logo SBP"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <span class="emblem-fallback">SBP</span>
         </div>
 
         <div class="header-title-group">
           <p class="eyebrow">STAF TERITORIAL TNI ANGKATAN UDARA • PABAN III / TAHWIL</p>
           <h1>ARSIP KEGIATAN PROGRAM PABAN III / TAHWIL STERAU</h1>
           <p class="subtitle">
-            Sistem Dokumentasi &amp; Pemantauan Program Semarak Dirgantara, Bintahwil, Ketahanan Pangan, Arsip Juknis, dan Doktrin Kompi Produksi Ketahanan Pangan
+            Semarak Dirgantara • Bintahwil • Ketahanan Pangan • Arsip Juknis • Doktrin Kompi Produksi Ketahanan Pangan
           </p>
         </div>
 
@@ -56,7 +46,7 @@
       </div>
     </header>
 
-    <!-- STATISTIK RINGKAS -->
+    <!-- STATISTIK -->
     <section class="stats-grid" aria-label="Ringkasan Arsip">
       <div class="stat-card">
         <span class="stat-label">Total Arsip</span>
@@ -80,7 +70,7 @@
       </div>
     </section>
 
-    <!-- KATEGORI PROGRAM -->
+    <!-- FILTER KATEGORI -->
     <nav class="category-bar" aria-label="Filter Kategori Program">
       <button type="button" class="cat-btn active" data-category="ALL">Semua Program</button>
       <button type="button" class="cat-btn" data-category="SEMARAK DIRGANTARA">SEMARAK DIRGANTARA</button>
@@ -92,12 +82,14 @@
       </button>
     </nav>
 
-    <!-- PANEL KONTROL ADMIN (TERKUNCI SEBELUM LOGIN) -->
+    <!-- PANEL ADMIN -->
     <section id="adminPanel" class="admin-panel hidden" aria-label="Panel Admin">
       <div class="admin-header">
         <div>
           <h2 id="formTitle">Tambah Arsip Kegiatan Baru</h2>
-          <p class="admin-note">Mode Admin Aktif — Perubahan tersimpan ke Cloudflare Worker KV (dengan cadangan lokal).</p>
+          <p id="adminSessionInfo" class="admin-note">
+            Login aktif sebagai ID: <strong>paban3sterau</strong>
+          </p>
         </div>
         <div class="admin-toolbar">
           <button type="button" id="btnSyncNow" class="btn btn-secondary">Sinkronkan Worker</button>
@@ -111,6 +103,9 @@
 
       <form id="archiveForm" class="archive-form">
         <input type="hidden" id="editId" />
+        <input type="hidden" id="existingFileDataUrl" />
+        <input type="hidden" id="existingFileName" />
+        <input type="hidden" id="existingFileType" />
 
         <div class="form-row">
           <div class="form-group">
@@ -146,25 +141,25 @@
           </div>
 
           <div class="form-group">
-            <label for="locationUnit">Satuan / Lokasi (Kodau / Lanud / Wilayah)</label>
-            <input type="text" id="locationUnit" placeholder="Contoh: Lanud Abdulrachman Saleh / Kodau II" />
+            <label for="locationUnit">Satuan / Lokasi Wilayah</label>
+            <input type="text" id="locationUnit" placeholder="Contoh: Mabesau / Sterau / Wilayah Binaan" />
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
             <label for="docNumber">Nomor Surat / Juknis / Doktrin</label>
-            <input type="text" id="docNumber" placeholder="Contoh: Juknis/Paban-III/XII/2026" />
+            <input type="text" id="docNumber" placeholder="Contoh: Juknis/04/Paban-III/XII/2026" />
           </div>
 
           <div class="form-group">
-            <label for="emblemPreset">Lambang Satuan Ditampilkan</label>
-            <select id="emblemPreset">
-              <option value="logo-sbp.png">Logo SBP (logo-sbp.png)</option>
-              <option value="Lambang_Koopsau_I.png.PNG">Lambang Koopsau I</option>
-              <option value="Lambang_Kodau II_.png">Lambang Kodau II</option>
-              <option value="Lambang_Kodau III_.png">Lambang Kodau III</option>
-            </select>
+            <label for="fileAttachment">Upload File Lampiran (PDF, Gambar, Dokumen, dsb.)</label>
+            <input
+              type="file"
+              id="fileAttachment"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+            />
+            <small id="currentAttachmentLabel" class="hint-text">Belum ada file dipilih (maks. disarankan &lt; 2.5 MB untuk sinkronisasi KV).</small>
           </div>
         </div>
 
@@ -186,7 +181,7 @@
         <input
           type="search"
           id="searchInput"
-          placeholder="Cari berdasarkan judul, satuan/lokasi, nomor dokumen, atau keterangan..."
+          placeholder="Cari berdasarkan judul, satuan/lokasi, nomor dokumen, nama file, atau keterangan..."
         />
       </div>
       <div class="filter-status">
@@ -203,23 +198,27 @@
     <main id="archiveList" class="archive-grid" aria-live="polite"></main>
   </div>
 
-  <!-- MODAL LOGIN ADMIN -->
+  <!-- MODAL LOGIN ADMIN (ID & PASSWORD) -->
   <div id="loginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="loginModalTitle">Autentikasi Admin PABAN III / TAHWIL</h3>
+        <h3 id="loginModalTitle">Login Admin PABAN III / TAHWIL</h3>
         <button type="button" class="close-btn" data-close="loginModal" aria-label="Tutup">&times;</button>
       </div>
       <form id="loginForm">
         <p class="modal-desc">
-          Masukkan password admin untuk menambah, mengubah, menghapus, atau menyinkronkan data arsip.
+          Masukkan ID Admin dan Password untuk mengelola arsip kegiatan, mengunggah file, dan menyinkronkan data.
         </p>
         <div class="form-group">
-          <label for="adminPasswordInput">Password Admin</label>
-          <input type="password" id="adminPasswordInput" placeholder="Masukkan password admin" required />
-          <small class="hint-text">Password default awal: <code>paban3sterau</code></small>
+          <label for="adminIdInput">ID Admin</label>
+          <input type="text" id="adminIdInput" placeholder="Masukkan ID Admin" required />
         </div>
-        <p id="loginError" class="error-text hidden">Password salah. Silakan coba kembali.</p>
+        <div class="form-group">
+          <label for="adminPasswordInput">Password Admin</label>
+          <input type="password" id="adminPasswordInput" placeholder="Masukkan Password Admin" required />
+          <small class="hint-text">ID Default: <code>paban3sterau</code> • Password Default: <code>paban3sterau</code></small>
+        </div>
+        <p id="loginError" class="error-text hidden">ID Admin atau Password salah. Silakan coba kembali.</p>
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" data-close="loginModal">Batal</button>
           <button type="submit" class="btn btn-primary">Masuk Admin</button>
@@ -266,17 +265,17 @@
       </div>
       <form id="workerForm">
         <p class="modal-desc">
-          Masukkan URL endpoint Cloudflare Worker Anda (contoh: <code>https://arsip-paban3-sterau.akun-anda.workers.dev</code>).
+          Masukkan URL Cloudflare Worker Anda (contoh: <code>https://arsip-paban3.subdomain.workers.dev</code>).
         </p>
         <div class="form-group">
           <label for="workerUrlInput">URL Cloudflare Worker</label>
           <input
             type="url"
             id="workerUrlInput"
-            placeholder="https://nama-worker.subdomain.workers.dev"
+            placeholder="https://arsip-paban3.subdomain.workers.dev"
           />
           <small class="hint-text">
-            Jika dikosongkan, aplikasi tetap berjalan menggunakan penyimpanan browser (<code>localStorage</code>).
+            Jika dikosongkan, aplikasi tetap berjalan menggunakan penyimpanan lokal browser (<code>localStorage</code>).
           </small>
         </div>
         <p id="workerStatusMessage" class="hint-text"></p>
@@ -296,8 +295,22 @@
         <button type="button" class="close-btn" data-close="detailModal" aria-label="Tutup">&times;</button>
       </div>
       <div id="detailBody" class="detail-body"></div>
-      <div class="modal-actions">
+      <div id="detailModalActions" class="modal-actions">
         <button type="button" class="btn btn-primary" data-close="detailModal">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL REVIEW / PRATINJAU FILE -->
+  <div id="reviewModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <h3 id="reviewTitle">Review File Lampiran</h3>
+        <button type="button" class="close-btn" data-close="reviewModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div id="reviewBody" class="review-body"></div>
+      <div id="reviewModalActions" class="modal-actions">
+        <button type="button" class="btn btn-primary" data-close="reviewModal">Tutup</button>
       </div>
     </div>
   </div>
