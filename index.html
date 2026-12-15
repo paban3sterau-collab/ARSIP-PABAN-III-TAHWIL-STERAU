@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arsip Kegiatan Program PABAN III / TAHWIL STERAU</title>
+  <title>Bank Data Arsip Kegiatan Program PABAN III / TAHWIL STERAU</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -21,10 +21,10 @@
           onerror="this.style.display='none';"
         />
         <div>
-          <span class="badge-top">PABAN III / TAHWIL STERAU</span>
+          <span class="badge-top">PABAN III / TAHWIL STERAU • BANK DATA</span>
           <h1>ARSIP KEGIATAN PROGRAM PABAN III / TAHWIL STERAU</h1>
           <p class="header-desc">
-            Portal arsip terpadu untuk memantau dan mengelola dokumen serta kegiatan program secara rapi.
+            Bank data penyimpanan dan pembaruan arsip kegiatan serta dokumen program (Simpan &amp; Update).
           </p>
         </div>
       </div>
@@ -36,25 +36,25 @@
       </div>
     </header>
 
-    <!-- ALUR SINGKAT PENGGUNAAN -->
-    <section class="info-strip" aria-label="Petunjuk Singkat">
+    <!-- ALUR SINGKAT -->
+    <section class="info-strip" aria-label="Petunjuk Operasional">
       <div class="info-item">
-        <strong>1. Pilih Kategori / Cari</strong>
-        <span>Klik kategori di bawah atau ketik kata kunci pada kolom pencarian.</span>
+        <strong>1. Telusuri Bank Data</strong>
+        <span>Pilih kategori program atau ketik kata kunci pada kolom pencarian.</span>
       </div>
       <div class="info-item">
-        <strong>2. Review &amp; Unduh File</strong>
-        <span>Buka pratinjau file lampiran langsung atau unduh dokumen yang tersedia.</span>
+        <strong>2. Simpan Data Baru</strong>
+        <span>Masuk sebagai Admin, isi formulir arsip, lalu klik <strong>Simpan ke Bank Data</strong>.</span>
       </div>
       <div class="info-item">
-        <strong>3. Kelola Arsip (Admin)</strong>
-        <span>Masuk dengan password admin untuk menambah, mengubah, atau menghapus data.</span>
+        <strong>3. Update Data Tersimpan</strong>
+        <span>Klik <strong>Update Data</strong> pada kartu arsip untuk memperbarui isi atau lampiran.</span>
       </div>
     </section>
 
-    <!-- FILTER 5 KATEGORI PROGRAM -->
+    <!-- FILTER 5 KATEGORI -->
     <nav class="kategori-nav" aria-label="Kategori Kegiatan">
-      <button type="button" class="kat-btn active" data-kategori="ALL">Semua Arsip</button>
+      <button type="button" class="kat-btn active" data-kategori="ALL">Semua Data</button>
       <button type="button" class="kat-btn" data-kategori="SEMARAK DIRGANTARA">SEMARAK DIRGANTARA</button>
       <button type="button" class="kat-btn" data-kategori="BINTAHWIL">BINTAHWIL</button>
       <button type="button" class="kat-btn" data-kategori="KETAHANAN PANGAN">KETAHANAN PANGAN</button>
@@ -64,17 +64,17 @@
       </button>
     </nav>
 
-    <!-- PANEL ADMIN (TAMPIL SETELAH LOGIN) -->
-    <section id="panelAdmin" class="admin-box hidden" aria-label="Panel Pengelolaan Admin">
+    <!-- PANEL ADMIN (HANYA SIMPAN & UPDATE) -->
+    <section id="panelAdmin" class="admin-box hidden" aria-label="Panel Bank Data Admin">
       <div class="admin-head">
         <div>
-          <h2 id="judulForm">Tambah Arsip Baru</h2>
-          <p class="muted">Setiap simpan, edit, atau hapus akan memperbarui tampilan dan Worker KV.</p>
+          <h2 id="judulForm">Simpan Data Arsip Baru</h2>
+          <p class="muted">Bank data ini dikhususkan untuk menyimpan catatan baru dan mengupdate catatan yang ada.</p>
         </div>
         <div class="admin-btns">
-          <button type="button" id="btnSinkronSekarang" class="btn btn-light btn-sm">Sinkronkan Data</button>
+          <button type="button" id="btnSinkronSekarang" class="btn btn-light btn-sm">Sinkronkan Bank Data</button>
           <button type="button" id="btnGantiPassword" class="btn btn-light btn-sm">Ganti Password</button>
-          <button type="button" id="btnLogoutAdmin" class="btn btn-red btn-sm">Keluar Admin</button>
+          <button type="button" id="btnLogoutAdmin" class="btn btn-gold btn-sm">Keluar Admin</button>
         </div>
       </div>
 
@@ -121,18 +121,18 @@
         </div>
 
         <div class="form-grup">
-          <label for="inputKeterangan">Uraian / Ringkasan *</label>
+          <label for="inputKeterangan">Uraian / Catatan Bank Data *</label>
           <textarea
             id="inputKeterangan"
             rows="3"
-            placeholder="Tuliskan keterangan singkat pelaksanaan kegiatan atau pokok isi dokumen..."
+            placeholder="Tuliskan keterangan kegiatan, hasil pelaksanaan, atau pembaruan catatan..."
             required
           ></textarea>
         </div>
 
         <div class="form-aksi">
-          <button type="submit" id="btnSimpanArsip" class="btn btn-gold">Simpan Arsip</button>
-          <button type="button" id="btnBatalEdit" class="btn btn-light hidden">Batal Edit</button>
+          <button type="submit" id="btnSimpanArsip" class="btn btn-gold">Simpan ke Bank Data</button>
+          <button type="button" id="btnBatalEdit" class="btn btn-light hidden">Batal Update</button>
         </div>
       </form>
     </section>
@@ -142,11 +142,11 @@
       <input
         type="search"
         id="inputCari"
-        placeholder="Ketik judul kegiatan, nomor dokumen, nama file, atau keterangan untuk mencari..."
+        placeholder="Cari catatan di bank data berdasarkan judul, nomor dokumen, nama file, atau keterangan..."
       />
     </section>
 
-    <!-- DAFTAR ARSIP -->
+    <!-- DAFTAR BANK DATA -->
     <main id="daftarArsip" class="arsip-grid" aria-live="polite"></main>
   </div>
 
@@ -154,12 +154,12 @@
   <div id="modalLogin" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="judulLogin">
     <div class="modal-kartu">
       <div class="modal-atas">
-        <h3 id="judulLogin">Login Admin</h3>
+        <h3 id="judulLogin">Login Admin Bank Data</h3>
         <button type="button" class="btn-tutup" data-tutup="modalLogin" aria-label="Tutup">&times;</button>
       </div>
       <form id="formLogin">
         <p class="muted" style="margin-bottom: 10px;">
-          Masukkan password admin untuk membuka menu tambah, edit, hapus, dan sinkronisasi.
+          Masukkan password admin untuk menyimpan data baru atau mengupdate data yang tersimpan.
         </p>
         <div class="form-grup">
           <label for="inputPasswordLogin">Password Admin</label>
