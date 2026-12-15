@@ -15,8 +15,9 @@ const INITIAL_ARCHIVES = [
     title: "Pameran Kedirgantaraan & Pembinaan Potensi Wilayah",
     date: "2026-08-17",
     status: "Terverifikasi",
-    location: "Mabesau / Wilayah Pembinaan TNI AU",
+    location: "Kodau I / Wilayah Binaan",
     docNumber: "Sprin/Paban-III/VIII/2026",
+    emblem: "Lambang_Koopsau_I.png.PNG",
     fileName: "",
     fileType: "",
     fileDataUrl: "",
@@ -28,8 +29,9 @@ const INITIAL_ARCHIVES = [
     title: "Pembinaan Ketahanan Wilayah & Kemanunggalan TNI AU",
     date: "2026-09-10",
     status: "Terverifikasi",
-    location: "Jajaran Wilayah Binaan Tahwil",
+    location: "Jajaran Kodau II & Wilayah Binaan",
     docNumber: "Lap/Bintahwil/Paban-III/IX/2026",
+    emblem: "Lambang_Kodau II_.png",
     fileName: "",
     fileType: "",
     fileDataUrl: "",
@@ -38,11 +40,12 @@ const INITIAL_ARCHIVES = [
   {
     id: "seed-pangan-01",
     category: "KETAHANAN PANGAN",
-    title: "Kompilasi & Evaluasi Ketahanan Pangan Wilayah",
+    title: "Kompilasi & Evaluasi Ketahanan Pangan Wilayah Kodau",
     date: "2026-10-22",
     status: "Terverifikasi",
-    location: "Wilayah Ketahanan Pangan TNI AU",
+    location: "Kodau I, Kodau II, dan Kodau III",
     docNumber: "Ren/Hanpangan/Paban-III/X/2026",
+    emblem: "Lambang_Kodau III_.png",
     fileName: "",
     fileType: "",
     fileDataUrl: "",
@@ -56,6 +59,7 @@ const INITIAL_ARCHIVES = [
     status: "Terverifikasi",
     location: "Mabesau / Sterau (Paban III/Tahwil)",
     docNumber: "Juknis/04/Paban-III/XI/2026",
+    emblem: "logo-sbp.png",
     fileName: "",
     fileType: "",
     fileDataUrl: "",
@@ -69,6 +73,7 @@ const INITIAL_ARCHIVES = [
     status: "Berjalan",
     location: "Satuan Kompi Produksi Ketahanan Pangan TNI AU",
     docNumber: "Doktrin/Komprod-KP/Paban-III/XII/2026",
+    emblem: "logo-sbp.png",
     fileName: "",
     fileType: "",
     fileDataUrl: "",
@@ -82,7 +87,7 @@ let state = {
   searchQuery: "",
   selectedStatus: "ALL",
   isAdmin: false,
-  activeAdminId: DEFAULT_ADMIN_ID,
+  activeAdminId: "",
   workerUrl: "",
   isSyncing: false
 };
@@ -316,12 +321,16 @@ function renderArchives() {
   container.innerHTML = filtered
     .map((item) => {
       const statusClass = `badge-status-${String(item.status || "Draft").toLowerCase()}`;
+      const emblemSrc = escapeHtml(item.emblem || "logo-sbp.png");
       const hasFile = Boolean(item.fileDataUrl && item.fileName);
 
       return `
         <article class="archive-card">
           <div>
             <div class="card-top">
+              <div class="card-emblem">
+                <img src="${emblemSrc}" alt="Lambang" onerror="this.src='logo-sbp.png';" />
+              </div>
               <div class="badge-group">
                 <span class="badge badge-cat">${escapeHtml(item.category)}</span>
                 <span class="badge ${statusClass}">${escapeHtml(item.status || "Draft")}</span>
@@ -392,7 +401,7 @@ function updateAdminUI() {
     panel.classList.remove("hidden");
     toggleBtn.textContent = "Admin Aktif";
     if (sessionInfo) {
-      sessionInfo.innerHTML = `Login aktif sebagai ID: <strong>${escapeHtml(state.activeAdminId)}</strong> — Perubahan otomatis disimpan &amp; disinkronkan.`;
+      sessionInfo.innerHTML = `Sesi Admin Aktif (<strong>${escapeHtml(state.activeAdminId)}</strong>) — Perubahan otomatis disimpan &amp; disinkronkan.`;
     }
   } else {
     panel.classList.add("hidden");
@@ -447,7 +456,7 @@ window.openDetailModal = function (id) {
         `
         : ""
     }
-    <button type="button" class="btn btn-secondary" data-close="detailModal" onclick="closeModal('detailModal')">Tutup</button>
+    <button type="button" class="btn btn-secondary" onclick="closeModal('detailModal')">Tutup</button>
   `;
 
   openModal("detailModal");
@@ -529,6 +538,7 @@ window.startEditArchive = function (id) {
   document.getElementById("activityTitle").value = item.title || "";
   document.getElementById("locationUnit").value = item.location || "";
   document.getElementById("docNumber").value = item.docNumber || "";
+  document.getElementById("emblemPreset").value = item.emblem || "logo-sbp.png";
   document.getElementById("description").value = item.description || "";
 
   document.getElementById("existingFileDataUrl").value = item.fileDataUrl || "";
@@ -647,6 +657,7 @@ function bindEvents() {
 
   document.getElementById("btnLogoutAdmin").addEventListener("click", () => {
     state.isAdmin = false;
+    state.activeAdminId = "";
     updateAdminUI();
   });
 
@@ -715,6 +726,7 @@ function bindEvents() {
       title: document.getElementById("activityTitle").value.trim(),
       location: document.getElementById("locationUnit").value.trim(),
       docNumber: document.getElementById("docNumber").value.trim(),
+      emblem: document.getElementById("emblemPreset").value,
       fileName,
       fileType,
       fileDataUrl,
