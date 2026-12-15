@@ -1,11 +1,11 @@
 const STORAGE_KEYS = {
-  ARCHIVES: "paban3_sterau_archives_v1",
+  ARCHIVES: "paban3_sterau_bankdata_v1",
   PASSWORD_HASH: "paban3_sterau_admin_hash_v1",
   WORKER_URL: "paban3_sterau_worker_url_v1"
 };
 
 const DEFAULT_ADMIN_PASSWORD = "paban3sterau";
-const DEFAULT_WORKER_URL = ""; // Isi URL Worker Anda bila ingin otomatis tersambung saat dibuka
+const DEFAULT_WORKER_URL = ""; // Isi URL Cloudflare Worker Anda bila ingin otomatis tersambung saat dibuka
 
 const INITIAL_ARCHIVES = [
   {
@@ -14,6 +14,7 @@ const INITIAL_ARCHIVES = [
     title: "Kegiatan Semarak Dirgantara Paban III / Tahwil",
     date: "2026-08-17",
     docNumber: "Sprin/Paban-III/VIII/2026",
+    updatedAt: "2026-08-17",
     fileName: "",
     fileType: "",
     fileDataUrl: "",
@@ -25,6 +26,7 @@ const INITIAL_ARCHIVES = [
     title: "Pembinaan Ketahanan Wilayah (Bintahwil)",
     date: "2026-09-10",
     docNumber: "Lap/Bintahwil/Paban-III/IX/2026",
+    updatedAt: "2026-09-10",
     fileName: "",
     fileType: "",
     fileDataUrl: "",
@@ -36,6 +38,7 @@ const INITIAL_ARCHIVES = [
     title: "Pendataan & Evaluasi Ketahanan Pangan",
     date: "2026-10-22",
     docNumber: "Ren/Hanpangan/Paban-III/X/2026",
+    updatedAt: "2026-10-22",
     fileName: "",
     fileType: "",
     fileDataUrl: "",
@@ -47,6 +50,7 @@ const INITIAL_ARCHIVES = [
     title: "Petunjuk Teknis Pelaporan Program Tahwil",
     date: "2026-11-05",
     docNumber: "Juknis/04/Paban-III/XI/2026",
+    updatedAt: "2026-11-05",
     fileName: "",
     fileType: "",
     fileDataUrl: "",
@@ -58,6 +62,7 @@ const INITIAL_ARCHIVES = [
     title: "Doktrin Kompi Produksi Ketahanan Pangan",
     date: "2026-12-01",
     docNumber: "Doktrin/Komprod-KP/Paban-III/XII/2026",
+    updatedAt: "2026-12-01",
     fileName: "",
     fileType: "",
     fileDataUrl: "",
@@ -171,7 +176,8 @@ async function pushAllWorker(items) {
   }
 }
 
-async function saveWorkerItem(item) {
+// Menyimpan data baru atau mengupdate data yang sudah ada di Worker KV (POST /api/arsip)
+async function upsertWorkerItem(item) {
   const url = getWorkerUrl();
   if (!url) return;
   try {
@@ -179,20 +185,6 @@ async function saveWorkerItem(item) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(item)
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    setStatusKoneksi(true, "Worker Terhubung");
-  } catch {
-    setStatusKoneksi(false, "Mode Lokal");
-  }
-}
-
-async function deleteWorkerItem(id) {
-  const url = getWorkerUrl();
-  if (!url) return;
-  try {
-    const res = await fetch(`${url}/api/arsip/${encodeURIComponent(id)}`, {
-      method: "DELETE"
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     setStatusKoneksi(true, "Worker Terhubung");
@@ -240,7 +232,7 @@ function renderArsip() {
   });
 
   if (items.length === 0) {
-    container.innerHTML = `<div class="kosong-box">Tidak ada arsip yang sesuai dengan pencarian atau kategori.</div>`;
+    container.innerHTML = `<div class="kosong-box">Tidak ada data arsip yang sesuai dengan pencarian atau kategori.</div>`;
     return;
   }
 
@@ -255,6 +247,7 @@ function renderArsip() {
             <div class="kartu-meta">
               <div>Tanggal: ${escapeHtml(item.date || "-")}</div>
               <div>No. Dokumen: ${escapeHtml(item.docNumber || "-")}</div>
+              <div>Terakhir Diupdate: ${escapeHtml(item.updatedAt || item.date || "-")}</div>
             </div>
             <p class="kartu-ket">${escapeHtml(item.description)}</p>
             <div class="kartu-file">
@@ -277,8 +270,7 @@ function renderArsip() {
               state.isAdmin
                 ? `
                   <div class="kartu-tombol">
-                    <button type="button" class="btn btn-light btn-sm" onclick="editArsip('${escapeHtml(item.id)}')">Edit</button>
-                    <button type="button" class="btn btn-red btn-sm" onclick="hapusArsip('${escapeHtml(item.id)}')">Hapus</button>
+                    <button type="button" class="btn btn-gold btn-sm" onclick="updateArsip('${escapeHtml(item.id)}')">Update Data</button>
                   </div>
                 `
                 : ""
@@ -305,8 +297,8 @@ function resetForm() {
   document.getElementById("fileLamaNama").value = "";
   document.getElementById("fileLamaTipe").value = "";
   document.getElementById("infoFileTerpilih").textContent = "Belum ada file dipilih.";
-  document.getElementById("judulForm").textContent = "Tambah Arsip Baru";
-  document.getElementById("btnSimpanArsip").textContent = "Simpan Arsip";
+  document.getElementById("judulForm").textContent = "Simpan Data Arsip Baru";
+  document.getElementById("btnSimpanArsip").textContent = "Simpan ke Bank Data";
   document.getElementById("btnBatalEdit").classList.add("hidden");
 }
 
@@ -357,7 +349,7 @@ window.unduhFile = function (id) {
   a.click();
 };
 
-window.editArsip = function (id) {
+window.updateArsip = function (id) {
   if (!state.isAdmin) return;
   const item = state.archives.find((a) => a.id === id);
   if (!item) return;
@@ -373,22 +365,13 @@ window.editArsip = function (id) {
   document.getElementById("fileLamaTipe").value = item.fileType || "";
   document.getElementById("inputFile").value = "";
   document.getElementById("infoFileTerpilih").textContent = item.fileName
-    ? `File saat ini: ${item.fileName}`
-    : "Belum ada file dipilih.";
+    ? `File tersimpan saat ini: ${item.fileName} (pilih file baru bila ingin mengganti)`
+    : "Belum ada file tersimpan.";
 
-  document.getElementById("judulForm").textContent = "Edit Arsip";
-  document.getElementById("btnSimpanArsip").textContent = "Perbarui Arsip";
+  document.getElementById("judulForm").textContent = "Update Data Arsip";
+  document.getElementById("btnSimpanArsip").textContent = "Simpan Update Data";
   document.getElementById("btnBatalEdit").classList.remove("hidden");
   document.getElementById("panelAdmin").scrollIntoView({ behavior: "smooth" });
-};
-
-window.hapusArsip = async function (id) {
-  if (!state.isAdmin) return;
-  if (!confirm("Hapus arsip ini?")) return;
-  state.archives = state.archives.filter((a) => a.id !== id);
-  saveLocal(state.archives);
-  renderArsip();
-  await deleteWorkerItem(id);
 };
 
 function pasangEvent() {
@@ -476,6 +459,7 @@ function pasangEvent() {
 
     const editId = document.getElementById("editId").value.trim();
     const file = document.getElementById("inputFile").files?.[0];
+    const nowDate = new Date().toISOString().slice(0, 10);
 
     let fileDataUrl = document.getElementById("fileLamaDataUrl").value || "";
     let fileName = document.getElementById("fileLamaNama").value || "";
@@ -493,6 +477,7 @@ function pasangEvent() {
       date: document.getElementById("inputTanggal").value,
       title: document.getElementById("inputJudul").value.trim(),
       docNumber: document.getElementById("inputNomorDok").value.trim(),
+      updatedAt: nowDate,
       fileName,
       fileType,
       fileDataUrl,
@@ -508,14 +493,14 @@ function pasangEvent() {
     saveLocal(state.archives);
     resetForm();
     renderArsip();
-    await saveWorkerItem(record);
+    await upsertWorkerItem(record);
   });
 
   document.getElementById("btnBatalEdit").addEventListener("click", resetForm);
 
   document.getElementById("btnSinkronSekarang").addEventListener("click", async () => {
     const ok = await syncFromWorker(true);
-    alert(ok ? "Data berhasil disinkronkan." : "Data tersimpan di mode lokal.");
+    alert(ok ? "Bank data berhasil disinkronkan." : "Data tersimpan di mode lokal.");
   });
 
   document.getElementById("btnBukaWorker").addEventListener("click", () => {
