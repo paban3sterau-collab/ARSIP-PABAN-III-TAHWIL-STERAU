@@ -4,6 +4,7 @@ const STORAGE_KEYS = {
   WORKER_URL: "paban3_sterau_worker_url_v1"
 };
 
+const DEFAULT_ADMIN_ID = "paban3sterau";
 const DEFAULT_ADMIN_PASSWORD = "paban3sterau";
 const DEFAULT_WORKER_URL = ""; // Isi dengan URL Cloudflare Worker Anda, contoh: "https://arsip-paban3.subdomain.workers.dev"
 
@@ -14,9 +15,11 @@ const INITIAL_ARCHIVES = [
     title: "Pameran Kedirgantaraan & Pembinaan Potensi Wilayah",
     date: "2026-08-17",
     status: "Terverifikasi",
-    location: "Lanud Halim Perdanakusuma / Kodau I",
+    location: "Mabesau / Wilayah Pembinaan TNI AU",
     docNumber: "Sprin/Paban-III/VIII/2026",
-    emblem: "Lambang_Koopsau_I.png.PNG",
+    fileName: "",
+    fileType: "",
+    fileDataUrl: "",
     description: "Pelaksanaan kegiatan Semarak Dirgantara terpadu dengan edukasi kedirgantaraan, bakti teritorial, dan partisipasi masyarakat sekitar."
   },
   {
@@ -25,20 +28,24 @@ const INITIAL_ARCHIVES = [
     title: "Pembinaan Ketahanan Wilayah & Kemanunggalan TNI AU",
     date: "2026-09-10",
     status: "Terverifikasi",
-    location: "Jajaran Kodau II & Lanud Wilayah",
+    location: "Jajaran Wilayah Binaan Tahwil",
     docNumber: "Lap/Bintahwil/Paban-III/IX/2026",
-    emblem: "Lambang_Kodau II_.png",
+    fileName: "",
+    fileType: "",
+    fileDataUrl: "",
     description: "Monitoring dan pembinaan teritorial wilayah pertahanan udara serta penguatan komunikasi sosial di daerah binaan."
   },
   {
     id: "seed-pangan-01",
     category: "KETAHANAN PANGAN",
-    title: "Kompilasi & Evaluasi Ketahanan Pangan Wilayah Kodau",
+    title: "Kompilasi & Evaluasi Ketahanan Pangan Wilayah",
     date: "2026-10-22",
     status: "Terverifikasi",
-    location: "Kodau I, Kodau II, dan Kodau III",
+    location: "Wilayah Ketahanan Pangan TNI AU",
     docNumber: "Ren/Hanpangan/Paban-III/X/2026",
-    emblem: "Lambang_Kodau III_.png",
+    fileName: "",
+    fileType: "",
+    fileDataUrl: "",
     description: "Pendataan dan evaluasi komoditas unggulan, lahan produktif, serta dukungan ketahanan pangan satuan jajaran TNI AU."
   },
   {
@@ -49,7 +56,9 @@ const INITIAL_ARCHIVES = [
     status: "Terverifikasi",
     location: "Mabesau / Sterau (Paban III/Tahwil)",
     docNumber: "Juknis/04/Paban-III/XI/2026",
-    emblem: "logo-sbp.png",
+    fileName: "",
+    fileType: "",
+    fileDataUrl: "",
     description: "Standarisasi format laporan berkala, validasi data satuan, dan tata kelola arsip kegiatan program Paban III/Tahwil."
   },
   {
@@ -60,7 +69,9 @@ const INITIAL_ARCHIVES = [
     status: "Berjalan",
     location: "Satuan Kompi Produksi Ketahanan Pangan TNI AU",
     docNumber: "Doktrin/Komprod-KP/Paban-III/XII/2026",
-    emblem: "logo-sbp.png",
+    fileName: "",
+    fileType: "",
+    fileDataUrl: "",
     description: "Pedoman organisasi, tugas pokok, dan mekanisme produksi pangan terstruktur pada Kompi Produksi Ketahanan Pangan."
   }
 ];
@@ -71,7 +82,9 @@ let state = {
   searchQuery: "",
   selectedStatus: "ALL",
   isAdmin: false,
-  workerUrl: ""
+  activeAdminId: DEFAULT_ADMIN_ID,
+  workerUrl: "",
+  isSyncing: false
 };
 
 async function sha256(text) {
@@ -93,7 +106,11 @@ async function ensurePasswordHash() {
 }
 
 function saveLocalArchives(items) {
-  localStorage.setItem(STORAGE_KEYS.ARCHIVES, JSON.stringify(items));
+  try {
+    localStorage.setItem(STORAGE_KEYS.ARCHIVES, JSON.stringify(items));
+  } catch (err) {
+    console.warn("Penyimpanan localStorage penuh akibat ukuran lampiran:", err);
+  }
 }
 
 function loadLocalArchives() {
@@ -118,12 +135,24 @@ function getWorkerBaseUrl() {
 function setSyncBadge(isOnline, label) {
   const badge = document.getElementById("syncBadge");
   const text = document.getElementById("syncText");
+  if (!badge || !text) return;
   badge.classList.toggle("online", isOnline);
   badge.classList.toggle("offline", !isOnline);
   text.textContent = label;
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function syncWithWorker(pushLocalIfNeeded = false) {
+  if (state.isSyncing) return false;
   const baseUrl = getWorkerBaseUrl();
   state.workerUrl = baseUrl;
 
@@ -132,16 +161,19 @@ async function syncWithWorker(pushLocalIfNeeded = false) {
     return false;
   }
 
+  state.isSyncing = true;
+  setSyncBadge(false, "Menyinkronkan...");
+
   try {
-    const res = await fetch(`${baseUrl}/api/arsip`, { method: "GET" });
+    const res = await fetchWithTimeout(`${baseUrl}/api/arsip`, { method: "GET" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const payload = await res.json();
-    const remoteItems = Array.isArray(payload) ? payload : payload.data;
+    const remoteItems = Array.isArray(payload) ? payload : payload?.data;
 
     if (Array.isArray(remoteItems)) {
       if (remoteItems.length === 0 && pushLocalIfNeeded && state.archives.length > 0) {
         await pushAllToWorker(state.archives);
-      } else {
+      } else if (remoteItems.length > 0) {
         state.archives = remoteItems;
         saveLocalArchives(state.archives);
       }
@@ -154,6 +186,8 @@ async function syncWithWorker(pushLocalIfNeeded = false) {
     console.warn("Sinkronisasi Worker gagal, gunakan cache lokal:", err);
     setSyncBadge(false, "Lokal (Worker Offline)");
     return false;
+  } finally {
+    state.isSyncing = false;
   }
 }
 
@@ -161,7 +195,7 @@ async function pushAllToWorker(items) {
   const baseUrl = getWorkerBaseUrl();
   if (!baseUrl) return false;
   try {
-    const res = await fetch(`${baseUrl}/api/arsip`, {
+    const res = await fetchWithTimeout(`${baseUrl}/api/arsip`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ data: items })
@@ -178,33 +212,37 @@ async function pushAllToWorker(items) {
 
 async function upsertArchiveToWorker(item) {
   const baseUrl = getWorkerBaseUrl();
-  if (!baseUrl) return;
+  if (!baseUrl) return false;
   try {
-    const res = await fetch(`${baseUrl}/api/arsip`, {
+    const res = await fetchWithTimeout(`${baseUrl}/api/arsip`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(item)
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     setSyncBadge(true, "Worker Terhubung");
+    return true;
   } catch (err) {
     console.warn("Gagal menyimpan item ke Worker:", err);
     setSyncBadge(false, "Lokal (Worker Offline)");
+    return false;
   }
 }
 
 async function deleteArchiveFromWorker(id) {
   const baseUrl = getWorkerBaseUrl();
-  if (!baseUrl) return;
+  if (!baseUrl) return false;
   try {
-    const res = await fetch(`${baseUrl}/api/arsip/${encodeURIComponent(id)}`, {
+    const res = await fetchWithTimeout(`${baseUrl}/api/arsip/${encodeURIComponent(id)}`, {
       method: "DELETE"
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     setSyncBadge(true, "Worker Terhubung");
+    return true;
   } catch (err) {
     console.warn("Gagal menghapus item di Worker:", err);
     setSyncBadge(false, "Lokal (Worker Offline)");
+    return false;
   }
 }
 
@@ -215,6 +253,15 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Gagal membaca file lampiran."));
+    reader.readAsDataURL(file);
+  });
 }
 
 function updateStats() {
@@ -242,6 +289,7 @@ function getFilteredArchives() {
       item.title,
       item.location,
       item.docNumber,
+      item.fileName,
       item.description,
       item.date
     ]
@@ -268,15 +316,12 @@ function renderArchives() {
   container.innerHTML = filtered
     .map((item) => {
       const statusClass = `badge-status-${String(item.status || "Draft").toLowerCase()}`;
-      const emblemSrc = escapeHtml(item.emblem || "logo-sbp.png");
+      const hasFile = Boolean(item.fileDataUrl && item.fileName);
 
       return `
         <article class="archive-card">
           <div>
             <div class="card-top">
-              <div class="card-emblem">
-                <img src="${emblemSrc}" alt="Lambang" onerror="this.src='logo-sbp.png';" />
-              </div>
               <div class="badge-group">
                 <span class="badge badge-cat">${escapeHtml(item.category)}</span>
                 <span class="badge ${statusClass}">${escapeHtml(item.status || "Draft")}</span>
@@ -290,16 +335,37 @@ function renderArchives() {
               <span><strong>No. Dokumen:</strong> ${escapeHtml(item.docNumber || "-")}</span>
             </div>
             <p class="card-desc">${escapeHtml(item.description)}</p>
+
+            ${
+              hasFile
+                ? `<div class="file-chip">Lampiran: <strong>${escapeHtml(item.fileName)}</strong></div>`
+                : `<div class="file-chip" style="color: var(--text-muted); border-color: rgba(255,255,255,0.1);">Belum ada file terlampir</div>`
+            }
           </div>
 
           <div class="card-footer">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="openDetailModal('${escapeHtml(item.id)}')">
-              Detail
-            </button>
+            <div class="card-actions-left">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openDetailModal('${escapeHtml(item.id)}')">
+                Detail
+              </button>
+              ${
+                hasFile
+                  ? `
+                    <button type="button" class="btn btn-primary btn-sm" onclick="reviewArchiveFile('${escapeHtml(item.id)}')">
+                      Review File
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="downloadArchiveFile('${escapeHtml(item.id)}')">
+                      Download
+                    </button>
+                  `
+                  : ""
+              }
+            </div>
+
             ${
               state.isAdmin
                 ? `
-                  <div style="display:flex; gap:6px;">
+                  <div class="card-actions-right">
                     <button type="button" class="btn btn-warning btn-sm" onclick="startEditArchive('${escapeHtml(item.id)}')">
                       Edit
                     </button>
@@ -320,10 +386,14 @@ function renderArchives() {
 function updateAdminUI() {
   const panel = document.getElementById("adminPanel");
   const toggleBtn = document.getElementById("btnAdminToggle");
+  const sessionInfo = document.getElementById("adminSessionInfo");
 
   if (state.isAdmin) {
     panel.classList.remove("hidden");
     toggleBtn.textContent = "Admin Aktif";
+    if (sessionInfo) {
+      sessionInfo.innerHTML = `Login aktif sebagai ID: <strong>${escapeHtml(state.activeAdminId)}</strong> — Perubahan otomatis disimpan &amp; disinkronkan.`;
+    }
   } else {
     panel.classList.add("hidden");
     toggleBtn.textContent = "Login Admin";
@@ -349,6 +419,8 @@ window.openDetailModal = function (id) {
   const item = state.archives.find((a) => a.id === id);
   if (!item) return;
 
+  const hasFile = Boolean(item.fileDataUrl && item.fileName);
+
   document.getElementById("detailTitle").textContent = item.title;
   document.getElementById("detailBody").innerHTML = `
     <p><strong>Kategori Program:</strong> ${escapeHtml(item.category)}</p>
@@ -356,11 +428,93 @@ window.openDetailModal = function (id) {
     <p><strong>Status:</strong> ${escapeHtml(item.status || "-")}</p>
     <p><strong>Satuan / Lokasi:</strong> ${escapeHtml(item.location || "-")}</p>
     <p><strong>Nomor Surat / Juknis / Doktrin:</strong> ${escapeHtml(item.docNumber || "-")}</p>
+    <p><strong>File Lampiran:</strong> ${hasFile ? escapeHtml(item.fileName) : "Tidak ada file"}</p>
     <hr style="border-color: rgba(255,255,255,0.12);" />
     <p><strong>Uraian / Ringkasan:</strong></p>
     <p>${escapeHtml(item.description)}</p>
   `;
+
+  document.getElementById("detailModalActions").innerHTML = `
+    ${
+      hasFile
+        ? `
+          <button type="button" class="btn btn-primary" onclick="closeModal('detailModal'); reviewArchiveFile('${escapeHtml(item.id)}');">
+            Review File
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="downloadArchiveFile('${escapeHtml(item.id)}')">
+            Download File
+          </button>
+        `
+        : ""
+    }
+    <button type="button" class="btn btn-secondary" data-close="detailModal" onclick="closeModal('detailModal')">Tutup</button>
+  `;
+
   openModal("detailModal");
+};
+
+window.reviewArchiveFile = function (id) {
+  const item = state.archives.find((a) => a.id === id);
+  if (!item || !item.fileDataUrl) {
+    alert("Tidak ada file lampiran untuk direview.");
+    return;
+  }
+
+  const mime = String(item.fileType || "").toLowerCase();
+  const nameLower = String(item.fileName || "").toLowerCase();
+
+  document.getElementById("reviewTitle").textContent = `Review: ${item.fileName || "Lampiran"}`;
+
+  let previewHtml = "";
+  if (mime.startsWith("image/") || /\.(png|jpg|jpeg|webp|gif)$/.test(nameLower)) {
+    previewHtml = `<img src="${item.fileDataUrl}" alt="${escapeHtml(item.fileName)}" class="review-image" />`;
+  } else if (mime === "application/pdf" || nameLower.endsWith(".pdf")) {
+    previewHtml = `<iframe src="${item.fileDataUrl}" title="${escapeHtml(item.fileName)}" class="review-frame"></iframe>`;
+  } else if (
+    mime.startsWith("text/") ||
+    mime.includes("json") ||
+    /\.(txt|csv|json|md|log)$/.test(nameLower)
+  ) {
+    try {
+      const base64Part = item.fileDataUrl.split(",")[1] || "";
+      const decodedText = decodeURIComponent(escape(atob(base64Part)));
+      previewHtml = `<pre class="review-text">${escapeHtml(decodedText)}</pre>`;
+    } catch {
+      previewHtml = `<iframe src="${item.fileDataUrl}" title="${escapeHtml(item.fileName)}" class="review-frame"></iframe>`;
+    }
+  } else {
+    previewHtml = `
+      <div class="empty-state">
+        <p>Pratinjau langsung belum tersedia untuk tipe file <strong>${escapeHtml(item.fileName)}</strong>.</p>
+        <p style="margin-top:6px;">Silakan klik <strong>Download File</strong> untuk membuka file di aplikasi bawaan perangkat Anda.</p>
+      </div>
+    `;
+  }
+
+  document.getElementById("reviewBody").innerHTML = previewHtml;
+  document.getElementById("reviewModalActions").innerHTML = `
+    <button type="button" class="btn btn-primary" onclick="downloadArchiveFile('${escapeHtml(item.id)}')">
+      Download File
+    </button>
+    <button type="button" class="btn btn-secondary" onclick="closeModal('reviewModal')">Tutup</button>
+  `;
+
+  openModal("reviewModal");
+};
+
+window.downloadArchiveFile = function (id) {
+  const item = state.archives.find((a) => a.id === id);
+  if (!item || !item.fileDataUrl) {
+    alert("File lampiran tidak tersedia.");
+    return;
+  }
+
+  const link = document.createElement("a");
+  link.href = item.fileDataUrl;
+  link.download = item.fileName || "lampiran-arsip";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 };
 
 window.startEditArchive = function (id) {
@@ -375,8 +529,16 @@ window.startEditArchive = function (id) {
   document.getElementById("activityTitle").value = item.title || "";
   document.getElementById("locationUnit").value = item.location || "";
   document.getElementById("docNumber").value = item.docNumber || "";
-  document.getElementById("emblemPreset").value = item.emblem || "logo-sbp.png";
   document.getElementById("description").value = item.description || "";
+
+  document.getElementById("existingFileDataUrl").value = item.fileDataUrl || "";
+  document.getElementById("existingFileName").value = item.fileName || "";
+  document.getElementById("existingFileType").value = item.fileType || "";
+  document.getElementById("fileAttachment").value = "";
+
+  document.getElementById("currentAttachmentLabel").textContent = item.fileName
+    ? `File saat ini: ${item.fileName} (pilih file baru jika ingin mengganti)`
+    : "Belum ada file dipilih.";
 
   document.getElementById("formTitle").textContent = "Edit Arsip Kegiatan";
   document.getElementById("btnSubmitForm").textContent = "Perbarui Arsip";
@@ -393,13 +555,18 @@ window.removeArchive = async function (id) {
 
   state.archives = state.archives.filter((a) => a.id !== id);
   saveLocalArchives(state.archives);
-  await deleteArchiveFromWorker(id);
   renderAll();
+  await deleteArchiveFromWorker(id);
 };
 
 function resetArchiveForm() {
   document.getElementById("archiveForm").reset();
   document.getElementById("editId").value = "";
+  document.getElementById("existingFileDataUrl").value = "";
+  document.getElementById("existingFileName").value = "";
+  document.getElementById("existingFileType").value = "";
+  document.getElementById("currentAttachmentLabel").textContent =
+    "Belum ada file dipilih (maks. disarankan < 2.5 MB untuk sinkronisasi KV).";
   document.getElementById("formTitle").textContent = "Tambah Arsip Kegiatan Baru";
   document.getElementById("btnSubmitForm").textContent = "Simpan Arsip";
   document.getElementById("btnCancelEdit").classList.add("hidden");
@@ -435,24 +602,42 @@ function bindEvents() {
     renderArchives();
   });
 
+  document.getElementById("fileAttachment").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    const label = document.getElementById("currentAttachmentLabel");
+    if (!file) {
+      const existingName = document.getElementById("existingFileName").value;
+      label.textContent = existingName
+        ? `File saat ini: ${existingName}`
+        : "Belum ada file dipilih (maks. disarankan < 2.5 MB untuk sinkronisasi KV).";
+      return;
+    }
+    const sizeKb = (file.size / 1024).toFixed(1);
+    label.textContent = `File terpilih: ${file.name} (${sizeKb} KB)`;
+  });
+
   document.getElementById("btnAdminToggle").addEventListener("click", () => {
     if (state.isAdmin) {
       document.getElementById("adminPanel").classList.remove("hidden");
       return;
     }
     document.getElementById("loginError").classList.add("hidden");
+    document.getElementById("adminIdInput").value = "";
     document.getElementById("adminPasswordInput").value = "";
     openModal("loginModal");
+    document.getElementById("adminIdInput").focus();
   });
 
   document.getElementById("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const inputId = document.getElementById("adminIdInput").value.trim();
     const inputPass = document.getElementById("adminPasswordInput").value;
     const expectedHash = await ensurePasswordHash();
     const inputHash = await sha256(inputPass);
 
-    if (inputHash === expectedHash) {
+    if (inputId === DEFAULT_ADMIN_ID && inputHash === expectedHash) {
       state.isAdmin = true;
+      state.activeAdminId = inputId;
       closeModal("loginModal");
       updateAdminUI();
     } else {
@@ -504,6 +689,24 @@ function bindEvents() {
     if (!state.isAdmin) return;
 
     const existingId = document.getElementById("editId").value.trim();
+    const fileInput = document.getElementById("fileAttachment");
+    const selectedFile = fileInput.files?.[0];
+
+    let fileDataUrl = document.getElementById("existingFileDataUrl").value || "";
+    let fileName = document.getElementById("existingFileName").value || "";
+    let fileType = document.getElementById("existingFileType").value || "";
+
+    if (selectedFile) {
+      try {
+        fileDataUrl = await readFileAsDataUrl(selectedFile);
+        fileName = selectedFile.name;
+        fileType = selectedFile.type || "";
+      } catch (err) {
+        alert(err.message);
+        return;
+      }
+    }
+
     const record = {
       id: existingId || `arsip-${Date.now()}`,
       category: document.getElementById("programCategory").value,
@@ -512,8 +715,11 @@ function bindEvents() {
       title: document.getElementById("activityTitle").value.trim(),
       location: document.getElementById("locationUnit").value.trim(),
       docNumber: document.getElementById("docNumber").value.trim(),
-      emblem: document.getElementById("emblemPreset").value,
-      description: document.getElementById("description").value.trim()
+      fileName,
+      fileType,
+      fileDataUrl,
+      description: document.getElementById("description").value.trim(),
+      updatedAt: new Date().toISOString()
     };
 
     if (existingId) {
@@ -523,9 +729,9 @@ function bindEvents() {
     }
 
     saveLocalArchives(state.archives);
-    await upsertArchiveToWorker(record);
     resetArchiveForm();
     renderAll();
+    await upsertArchiveToWorker(record);
   });
 
   document.getElementById("btnCancelEdit").addEventListener("click", resetArchiveForm);
@@ -560,8 +766,8 @@ function bindEvents() {
       if (!Array.isArray(parsed)) throw new Error("JSON harus berupa array");
       state.archives = parsed;
       saveLocalArchives(state.archives);
-      await pushAllToWorker(state.archives);
       renderAll();
+      await pushAllToWorker(state.archives);
       alert("Data JSON berhasil diimpor.");
     } catch (err) {
       alert(`Gagal mengimpor JSON: ${err.message}`);
@@ -585,7 +791,7 @@ function bindEvents() {
     }
     statusEl.textContent = "Menguji koneksi ke Cloudflare Worker...";
     try {
-      const res = await fetch(`${url}/api/arsip`);
+      const res = await fetchWithTimeout(`${url}/api/arsip`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       statusEl.textContent = "Koneksi berhasil! Endpoint /api/arsip merespons normal.";
     } catch (err) {
