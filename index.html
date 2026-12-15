@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arsip Kegiatan Program PABAN III / TAHWIL STERAU</title>
+  <title>Arsip Kegiatan PABAN III / TAHWIL STERAU</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -11,94 +11,29 @@
   <div class="bg-overlay" aria-hidden="true"></div>
 
   <div class="app-wrapper">
-    <!-- HEADER -->
     <header class="top-header">
-      <div class="header-inner">
-        <div class="emblem-strip" aria-label="Lambang Satuan dan Program">
-          <div class="emblem-box" title="Logo SBP">
-            <img
-              src="logo-sbp.png"
-              alt="Logo SBP"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-            />
-            <span class="emblem-fallback">SBP</span>
-          </div>
-          <div class="emblem-box" title="Lambang Kodau I">
-            <img
-              src="Lambang_Koopsau_I.png.PNG"
-              alt="Lambang Kodau I"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-            />
-            <span class="emblem-fallback">KODAU I</span>
-          </div>
-          <div class="emblem-box" title="Lambang Kodau II">
-            <img
-              src="Lambang_Kodau II_.png"
-              alt="Lambang Kodau II"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-            />
-            <span class="emblem-fallback">KODAU II</span>
-          </div>
-          <div class="emblem-box" title="Lambang Kodau III">
-            <img
-              src="Lambang_Kodau III_.png"
-              alt="Lambang Kodau III"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-            />
-            <span class="emblem-fallback">KODAU III</span>
-          </div>
-        </div>
-
-        <div class="header-title-group">
-          <p class="eyebrow">STAF TERITORIAL TNI ANGKATAN UDARA • PABAN III / TAHWIL</p>
+      <div class="header-brand">
+        <img
+          src="logo-sbp.png"
+          alt="PABAN III / TAHWIL STERAU"
+          class="brand-emblem"
+          onerror="this.style.display='none';"
+        />
+        <div>
+          <p class="eyebrow">PABAN III / TAHWIL STERAU</p>
           <h1>ARSIP KEGIATAN PROGRAM PABAN III / TAHWIL STERAU</h1>
-          <p class="subtitle">
-            Semarak Dirgantara • Bintahwil • Ketahanan Pangan • Arsip Juknis • Doktrin Kompi Produksi Ketahanan Pangan
-          </p>
         </div>
+      </div>
 
-        <div class="header-actions">
-          <div id="syncBadge" class="sync-badge offline" title="Status Sinkronisasi Cloudflare Worker">
-            <span class="status-dot"></span>
-            <span id="syncText">Mode Lokal</span>
-          </div>
-          <button type="button" id="btnOpenWorkerModal" class="btn btn-secondary">
-            Konfigurasi Worker
-          </button>
-          <button type="button" id="btnAdminToggle" class="btn btn-primary">
-            Login Admin
-          </button>
-        </div>
+      <div class="header-controls">
+        <span id="syncBadge" class="badge-sync">Mode Lokal</span>
+        <button type="button" id="btnWorkerModal" class="btn btn-ghost">Worker</button>
+        <button type="button" id="btnAdminModal" class="btn btn-gold">Login Admin</button>
       </div>
     </header>
 
-    <!-- STATISTIK -->
-    <section class="stats-grid" aria-label="Ringkasan Arsip">
-      <div class="stat-card">
-        <span class="stat-label">Total Arsip</span>
-        <strong id="statTotal" class="stat-value">0</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Semarak Dirgantara</span>
-        <strong id="statSemarak" class="stat-value">0</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Bintahwil</span>
-        <strong id="statBintahwil" class="stat-value">0</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Ketahanan Pangan</span>
-        <strong id="statPangan" class="stat-value">0</strong>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Juknis &amp; Doktrin Kompi</span>
-        <strong id="statDoktrin" class="stat-value">0</strong>
-      </div>
-    </section>
-
-    <!-- FILTER KATEGORI -->
-    <nav class="category-bar" aria-label="Filter Kategori Program">
-      <button type="button" class="cat-btn active" data-category="ALL">Semua Program</button>
+    <nav class="category-bar" aria-label="Kategori Kegiatan">
+      <button type="button" class="cat-btn active" data-category="ALL">Semua</button>
       <button type="button" class="cat-btn" data-category="SEMARAK DIRGANTARA">SEMARAK DIRGANTARA</button>
       <button type="button" class="cat-btn" data-category="BINTAHWIL">BINTAHWIL</button>
       <button type="button" class="cat-btn" data-category="KETAHANAN PANGAN">KETAHANAN PANGAN</button>
@@ -108,35 +43,26 @@
       </button>
     </nav>
 
-    <!-- PANEL ADMIN -->
-    <section id="adminPanel" class="admin-panel hidden" aria-label="Panel Admin">
-      <div class="admin-header">
-        <div>
-          <h2 id="formTitle">Tambah Arsip Kegiatan Baru</h2>
-          <p id="adminSessionInfo" class="admin-note">
-            Mode Admin Aktif — Perubahan otomatis disimpan &amp; disinkronkan.
-          </p>
-        </div>
-        <div class="admin-toolbar">
-          <button type="button" id="btnSyncNow" class="btn btn-secondary">Sinkronkan Worker</button>
-          <button type="button" id="btnExportJson" class="btn btn-secondary">Export JSON</button>
-          <label for="importJsonInput" class="btn btn-secondary file-label">Import JSON</label>
-          <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
-          <button type="button" id="btnChangePassword" class="btn btn-warning">Ubah Password</button>
-          <button type="button" id="btnLogoutAdmin" class="btn btn-danger">Logout</button>
+    <section id="adminPanel" class="admin-panel hidden">
+      <div class="admin-top">
+        <h2 id="formHeading">Tambah Arsip Kegiatan</h2>
+        <div class="admin-actions">
+          <button type="button" id="btnSyncNow" class="btn btn-ghost btn-sm">Sinkronkan</button>
+          <button type="button" id="btnChangePass" class="btn btn-ghost btn-sm">Ganti Password</button>
+          <button type="button" id="btnLogout" class="btn btn-danger btn-sm">Logout</button>
         </div>
       </div>
 
-      <form id="archiveForm" class="archive-form">
+      <form id="archiveForm">
         <input type="hidden" id="editId" />
-        <input type="hidden" id="existingFileDataUrl" />
-        <input type="hidden" id="existingFileName" />
-        <input type="hidden" id="existingFileType" />
+        <input type="hidden" id="oldFileDataUrl" />
+        <input type="hidden" id="oldFileName" />
+        <input type="hidden" id="oldFileType" />
 
-        <div class="form-row">
-          <div class="form-group">
-            <label for="programCategory">Kategori Program *</label>
-            <select id="programCategory" required>
+        <div class="grid-2">
+          <div class="field">
+            <label for="categoryInput">Kategori</label>
+            <select id="categoryInput" required>
               <option value="SEMARAK DIRGANTARA">SEMARAK DIRGANTARA</option>
               <option value="BINTAHWIL">BINTAHWIL</option>
               <option value="KETAHANAN PANGAN">KETAHANAN PANGAN</option>
@@ -145,207 +71,131 @@
             </select>
           </div>
 
-          <div class="form-group">
-            <label for="activityDate">Tanggal Kegiatan / Dokumen *</label>
-            <input type="date" id="activityDate" required />
-          </div>
-
-          <div class="form-group">
-            <label for="statusBadge">Status Arsip</label>
-            <select id="statusBadge">
-              <option value="Terverifikasi">Terverifikasi</option>
-              <option value="Berjalan">Berjalan</option>
-              <option value="Draft">Draft</option>
-            </select>
+          <div class="field">
+            <label for="dateInput">Tanggal</label>
+            <input type="date" id="dateInput" required />
           </div>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label for="activityTitle">Judul Kegiatan / Dokumen *</label>
-            <input type="text" id="activityTitle" placeholder="Contoh: Sosialisasi Ketahanan Pangan & Kompi Produksi" required />
+        <div class="grid-2">
+          <div class="field">
+            <label for="titleInput">Judul Kegiatan / Dokumen</label>
+            <input type="text" id="titleInput" placeholder="Masukkan judul arsip" required />
           </div>
 
-          <div class="form-group">
-            <label for="locationUnit">Satuan / Lokasi Wilayah</label>
-            <input type="text" id="locationUnit" placeholder="Contoh: Kodau I / Kodau II / Kodau III / Mabesau" />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="docNumber">Nomor Surat / Juknis / Doktrin</label>
-            <input type="text" id="docNumber" placeholder="Contoh: Juknis/04/Paban-III/XII/2026" />
-          </div>
-
-          <div class="form-group">
-            <label for="emblemPreset">Lambang Satuan pada Kartu Arsip</label>
-            <select id="emblemPreset">
-              <option value="logo-sbp.png">Logo SBP (logo-sbp.png)</option>
-              <option value="Lambang_Koopsau_I.png.PNG">Lambang Kodau I</option>
-              <option value="Lambang_Kodau II_.png">Lambang Kodau II</option>
-              <option value="Lambang_Kodau III_.png">Lambang Kodau III</option>
-            </select>
+          <div class="field">
+            <label for="docNumberInput">Nomor Dokumen / Surat</label>
+            <input type="text" id="docNumberInput" placeholder="Contoh: Juknis/01/Paban-III/2026" />
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="fileAttachment">Upload File Lampiran (PDF, Gambar, Dokumen, dsb.)</label>
-          <input
-            type="file"
-            id="fileAttachment"
-            accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv,.json,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
-          />
-          <small id="currentAttachmentLabel" class="hint-text">Belum ada file dipilih (maks. disarankan &lt; 2.5 MB untuk sinkronisasi KV).</small>
+        <div class="field">
+          <label for="fileInput">Upload File (PDF, Gambar, Dokumen, Teks)</label>
+          <input type="file" id="fileInput" />
+          <small id="fileInfo" class="muted">Belum ada file dipilih.</small>
         </div>
 
-        <div class="form-group">
-          <label for="description">Ringkasan Pelaksanaan / Isi Dokumen *</label>
-          <textarea id="description" rows="3" placeholder="Tuliskan uraian singkat kegiatan, sasaran wilayah, atau pokok materi juknis/doktrin..." required></textarea>
+        <div class="field">
+          <label for="descInput">Keterangan</label>
+          <textarea id="descInput" rows="3" placeholder="Tuliskan uraian singkat kegiatan atau dokumen" required></textarea>
         </div>
 
-        <div class="form-actions">
-          <button type="submit" id="btnSubmitForm" class="btn btn-primary">Simpan Arsip</button>
-          <button type="button" id="btnCancelEdit" class="btn btn-secondary hidden">Batal Edit</button>
+        <div class="form-buttons">
+          <button type="submit" id="btnSaveArchive" class="btn btn-gold">Simpan Arsip</button>
+          <button type="button" id="btnCancelEdit" class="btn btn-ghost hidden">Batal</button>
         </div>
       </form>
     </section>
 
-    <!-- PENCARIAN & FILTER -->
-    <section class="toolbar-section" aria-label="Pencarian Arsip">
-      <div class="search-box">
-        <input
-          type="search"
-          id="searchInput"
-          placeholder="Cari berdasarkan judul, satuan/lokasi, nomor dokumen, nama file, atau keterangan..."
-        />
-      </div>
-      <div class="filter-status">
-        <select id="statusFilter" aria-label="Filter Status">
-          <option value="ALL">Semua Status</option>
-          <option value="Terverifikasi">Terverifikasi</option>
-          <option value="Berjalan">Berjalan</option>
-          <option value="Draft">Draft</option>
-        </select>
-      </div>
+    <section class="search-bar">
+      <input type="search" id="searchInput" placeholder="Cari arsip berdasarkan judul, nomor dokumen, atau keterangan..." />
     </section>
 
-    <!-- DAFTAR ARSIP -->
-    <main id="archiveList" class="archive-grid" aria-live="polite"></main>
+    <main id="archiveList" class="archive-list"></main>
   </div>
 
-  <!-- MODAL LOGIN ADMIN -->
-  <div id="loginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="loginModalTitle">Login Admin PABAN III / TAHWIL</h3>
-        <button type="button" class="close-btn" data-close="loginModal" aria-label="Tutup">&times;</button>
+  <!-- MODAL LOGIN -->
+  <div id="loginModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Login Admin</h3>
+        <button type="button" class="close-btn" data-close="loginModal">&times;</button>
       </div>
       <form id="loginForm">
-        <p class="modal-desc">
-          Masukkan ID Admin dan Password untuk mengelola arsip kegiatan, mengunggah file, dan menyinkronkan data.
-        </p>
-        <div class="form-group">
-          <label for="adminIdInput">ID Admin</label>
-          <input type="text" id="adminIdInput" autocomplete="username" required />
+        <div class="field">
+          <label for="loginIdInput">ID Admin</label>
+          <input type="text" id="loginIdInput" autocomplete="username" required />
         </div>
-        <div class="form-group">
-          <label for="adminPasswordInput">Password Admin</label>
-          <input type="password" id="adminPasswordInput" autocomplete="current-password" required />
+        <div class="field">
+          <label for="loginPassInput">Password</label>
+          <input type="password" id="loginPassInput" autocomplete="current-password" required />
         </div>
-        <p id="loginError" class="error-text hidden">ID Admin atau Password salah. Silakan coba kembali.</p>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" data-close="loginModal">Batal</button>
-          <button type="submit" class="btn btn-primary">Masuk Admin</button>
+        <p id="loginError" class="error-msg hidden">ID Admin atau Password salah.</p>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="loginModal">Batal</button>
+          <button type="submit" class="btn btn-gold">Masuk</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL UBAH PASSWORD ADMIN -->
-  <div id="passwordModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="passwordModalTitle">Ubah Password Admin</h3>
-        <button type="button" class="close-btn" data-close="passwordModal" aria-label="Tutup">&times;</button>
+  <!-- MODAL GANTI PASSWORD -->
+  <div id="passModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Ganti Password Admin</h3>
+        <button type="button" class="close-btn" data-close="passModal">&times;</button>
       </div>
-      <form id="passwordForm">
-        <div class="form-group">
-          <label for="currentPasswordInput">Password Saat Ini</label>
-          <input type="password" id="currentPasswordInput" required />
+      <form id="passForm">
+        <div class="field">
+          <label for="currentPassInput">Password Lama</label>
+          <input type="password" id="currentPassInput" required />
         </div>
-        <div class="form-group">
-          <label for="newPasswordInput">Password Baru (minimal 6 karakter)</label>
-          <input type="password" id="newPasswordInput" minlength="6" required />
+        <div class="field">
+          <label for="newPassInput">Password Baru</label>
+          <input type="password" id="newPassInput" minlength="4" required />
         </div>
-        <div class="form-group">
-          <label for="confirmPasswordInput">Konfirmasi Password Baru</label>
-          <input type="password" id="confirmPasswordInput" minlength="6" required />
-        </div>
-        <p id="passwordFeedback" class="error-text hidden"></p>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" data-close="passwordModal">Batal</button>
-          <button type="submit" class="btn btn-primary">Simpan Password</button>
+        <p id="passError" class="error-msg hidden"></p>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="passModal">Batal</button>
+          <button type="submit" class="btn btn-gold">Simpan</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL KONFIGURASI CLOUDFLARE WORKER -->
-  <div id="workerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="workerModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="workerModalTitle">Konfigurasi Cloudflare Worker</h3>
-        <button type="button" class="close-btn" data-close="workerModal" aria-label="Tutup">&times;</button>
+  <!-- MODAL WORKER -->
+  <div id="workerModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>URL Cloudflare Worker</h3>
+        <button type="button" class="close-btn" data-close="workerModal">&times;</button>
       </div>
       <form id="workerForm">
-        <p class="modal-desc">
-          Masukkan URL Cloudflare Worker Anda (contoh: <code>https://arsip-paban3.subdomain.workers.dev</code>).
-        </p>
-        <div class="form-group">
-          <label for="workerUrlInput">URL Cloudflare Worker</label>
-          <input
-            type="url"
-            id="workerUrlInput"
-            placeholder="https://arsip-paban3.subdomain.workers.dev"
-          />
-          <small class="hint-text">
-            Jika dikosongkan, aplikasi tetap berjalan menggunakan penyimpanan lokal browser (<code>localStorage</code>).
-          </small>
+        <div class="field">
+          <label for="workerUrlInput">Endpoint Worker</label>
+          <input type="url" id="workerUrlInput" placeholder="https://nama-worker.akun.workers.dev" />
         </div>
-        <p id="workerStatusMessage" class="hint-text"></p>
-        <div class="modal-actions">
-          <button type="button" id="btnTestWorker" class="btn btn-secondary">Tes Koneksi</button>
-          <button type="submit" class="btn btn-primary">Simpan URL</button>
+        <p id="workerMsg" class="muted"></p>
+        <div class="modal-foot">
+          <button type="button" id="btnTestWorker" class="btn btn-ghost">Tes</button>
+          <button type="submit" class="btn btn-gold">Simpan</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL DETAIL ARSIP -->
-  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-    <div class="modal-card modal-wide">
-      <div class="modal-header">
-        <h3 id="detailTitle">Detail Arsip Kegiatan</h3>
-        <button type="button" class="close-btn" data-close="detailModal" aria-label="Tutup">&times;</button>
+  <!-- MODAL REVIEW FILE -->
+  <div id="previewModal" class="modal hidden">
+    <div class="modal-box modal-large">
+      <div class="modal-head">
+        <h3 id="previewTitle">Review File</h3>
+        <button type="button" class="close-btn" data-close="previewModal">&times;</button>
       </div>
-      <div id="detailBody" class="detail-body"></div>
-      <div id="detailModalActions" class="modal-actions">
-        <button type="button" class="btn btn-primary" data-close="detailModal">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL REVIEW / PRATINJAU FILE -->
-  <div id="reviewModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
-    <div class="modal-card modal-xl">
-      <div class="modal-header">
-        <h3 id="reviewTitle">Review File Lampiran</h3>
-        <button type="button" class="close-btn" data-close="reviewModal" aria-label="Tutup">&times;</button>
-      </div>
-      <div id="reviewBody" class="review-body"></div>
-      <div id="reviewModalActions" class="modal-actions">
-        <button type="button" class="btn btn-primary" data-close="reviewModal">Tutup</button>
+      <div id="previewBody" class="preview-body"></div>
+      <div class="modal-foot">
+        <button type="button" id="btnPreviewDownload" class="btn btn-gold">Download File</button>
+        <button type="button" class="btn btn-ghost" data-close="previewModal">Tutup</button>
       </div>
     </div>
   </div>
