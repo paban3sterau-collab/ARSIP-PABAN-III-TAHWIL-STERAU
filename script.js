@@ -1,974 +1,613 @@
-/* ============================================================================
-- DASHBOARD KETAHANAN PANGAN TNI AU — SWA BHUWANA PAKSA
-- File: script.js
-- ============================================================================ */
-
-const FIREBASE_CONFIG = {
-    // apiKey: "YOUR_API_KEY",
-    // authDomain: "YOUR_PROJECT.firebaseapp.com",
-    // databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-    // projectId: "YOUR_PROJECT_ID",
-    // storageBucket: "YOUR_PROJECT.appspot.com",
-    // messagingSenderId: "YOUR_SENDER_ID",
-    // appId: "YOUR_APP_ID"
+const STORAGE_KEYS = {
+  ARCHIVES: "paban3_sterau_archives_v1",
+  PASSWORD_HASH: "paban3_sterau_admin_hash_v1",
+  WORKER_URL: "paban3_sterau_worker_url_v1"
 };
-const FIREBASE_DB_PATH = "ketahanan_pangan_tniau_v2";
-const LOCAL_STORAGE_KEY = "ketahanan_pangan_tniau_data_v2";
 
-const DATA_WILAYAH_LANUD = {
-    "KODAU I": {
-        "Lanud Halim Perdanakusuma (Jakarta)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" },
-            { sektor: "Pertanian", komoditas: "Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Atang Sendjaja (Bogor)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" },
-            { sektor: "Perikanan", komoditas: "Ikan Nila", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Husein Sastranegara (Bandung)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Roesmin Nurjadin (Pekanbaru)": [
-            { sektor: "Pertanian", komoditas: "Jagung Hibrida", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Supadio (Pontianak)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Suryadarma (Kalijati)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Soewondo (Medan)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Raden Sadjad (Ranai)": [
-            { sektor: "Pertanian", komoditas: "Hortikultura & Umbi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sulaiman (Bandung)": [
-            { sektor: "Pertanian", komoditas: "Sayuran Hidroponik", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sultan Iskandar Muda (Aceh)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sri Mulyono Herlambang (Palembang)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sutan Sjahrir (Padang)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Cabai", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Raja Haji Fisabilillah (Tanjung Pinang)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Cabai", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Wiriadinata (Tasikmalaya)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Maimun Saleh (Sabang)": [
-            { sektor: "Pertanian", komoditas: "Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud H.A.S. Hanandjoeddin (Tanjung Pandan)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Hang Nadim (Batam)": [
-            { sektor: "Pertanian", komoditas: "Sayuran Hidroponik", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Pangeran M. Bun Yamin (Lampung)": [
-            { sektor: "Pertanian", komoditas: "Singkong & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Harry Hadisoemantri (Singkawang)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sugiri Sukani (Majalengka)": [
-            { sektor: "Pertanian", komoditas: "Padi & Tebu", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Iskandar (Pangkalan Bun)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sultan Ageng Tirtayasa (Serang)": [
-            { sektor: "Pertanian", komoditas: "Padi & Palawija", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Saleh Basarah (Rumpin Bogor)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Singkong", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ]
-    },
-    "KODAU II": {
-        "Lanud Iswahjudi (Madiun)": [
-            { sektor: "Pertanian", komoditas: "Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Abdulrachman Saleh (Malang)": [
-            { sektor: "Pertanian", komoditas: "Padi & Tebu", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sultan Hasanuddin (Makassar)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sam Ratulangi (Manado)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud El Tari (Kupang)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Kacang Tanah", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Adisutjipto (Yogyakarta)": [
-            { sektor: "Pertanian", komoditas: "Padi & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Adi Soemarmo (Surakarta)": [
-            { sektor: "Pertanian", komoditas: "Padi & Palawija", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Anang Busra (Tarakan)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Muljono (Surabaya)": [
-            { sektor: "Perikanan", komoditas: "Ikan Nila", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Dhomber (Balikpapan)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud I Gusti Ngurah Rai (Bali)": [
-            { sektor: "Pertanian", komoditas: "Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud TGKH. M. Zainuddin Abdul Madjid (Mataram)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Sjamsudin Noor (Banjarmasin)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Haluoleo (Kendari)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Padi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Jenderal Besar Soedirman (Purbalingga)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ]
-    },
-    "KODAU III": {
-        "Lanud Manuhua (Biak)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Umbi-umbian", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Silas Papare (Jayapura)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Pattimura (Ambon)": [
-            { sektor: "Pertanian", komoditas: "Hortikultura & Umbi", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Johannes Abraham Dimara (Merauke)": [
-            { sektor: "Pertanian", komoditas: "Padi & Jagung", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Leo Wattimena (Morotai)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Kelapa", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Yohanis Kapiyau (Timika)": [
-            { sektor: "Pertanian", komoditas: "Sayuran & Perikanan", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud Dumatubun (Langgur)": [
-            { sektor: "Pertanian", komoditas: "Umbi-umbian & Sayuran", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ],
-        "Lanud IG. Dewanto (Saumlaki)": [
-            { sektor: "Pertanian", komoditas: "Jagung & Hortikultura", masaTanam: "", masaPanen: "", luas: 0, hasil: 0, kondisi: "Sesuai", keterangan: "" }
-        ]
+const DEFAULT_ADMIN_PASSWORD = "paban3sterau";
+const DEFAULT_WORKER_URL = ""; // Isi dengan URL Cloudflare Worker Anda, contoh: "https://arsip-paban3.subdomain.workers.dev"
+
+const INITIAL_ARCHIVES = [
+  {
+    id: "seed-semarak-01",
+    category: "SEMARAK DIRGANTARA",
+    title: "Pameran Kedirgantaraan & Pembinaan Potensi Wilayah",
+    date: "2026-08-17",
+    status: "Terverifikasi",
+    location: "Lanud Halim Perdanakusuma / Kodau I",
+    docNumber: "Sprin/Paban-III/VIII/2026",
+    emblem: "Lambang_Koopsau_I.png.PNG",
+    description: "Pelaksanaan kegiatan Semarak Dirgantara terpadu dengan edukasi kedirgantaraan, bakti teritorial, dan partisipasi masyarakat sekitar."
+  },
+  {
+    id: "seed-bintahwil-01",
+    category: "BINTAHWIL",
+    title: "Pembinaan Ketahanan Wilayah & Kemanunggalan TNI AU",
+    date: "2026-09-10",
+    status: "Terverifikasi",
+    location: "Jajaran Kodau II & Lanud Wilayah",
+    docNumber: "Lap/Bintahwil/Paban-III/IX/2026",
+    emblem: "Lambang_Kodau II_.png",
+    description: "Monitoring dan pembinaan teritorial wilayah pertahanan udara serta penguatan komunikasi sosial di daerah binaan."
+  },
+  {
+    id: "seed-pangan-01",
+    category: "KETAHANAN PANGAN",
+    title: "Kompilasi & Evaluasi Ketahanan Pangan Wilayah Kodau",
+    date: "2026-10-22",
+    status: "Terverifikasi",
+    location: "Kodau I, Kodau II, dan Kodau III",
+    docNumber: "Ren/Hanpangan/Paban-III/X/2026",
+    emblem: "Lambang_Kodau III_.png",
+    description: "Pendataan dan evaluasi komoditas unggulan, lahan produktif, serta dukungan ketahanan pangan satuan jajaran TNI AU."
+  },
+  {
+    id: "seed-juknis-01",
+    category: "ARSIP JUKNIS",
+    title: "Petunjuk Teknis Pelaporan & Pendataan Program Tahwil",
+    date: "2026-11-05",
+    status: "Terverifikasi",
+    location: "Mabesau / Sterau (Paban III/Tahwil)",
+    docNumber: "Juknis/04/Paban-III/XI/2026",
+    emblem: "logo-sbp.png",
+    description: "Standarisasi format laporan berkala, validasi data satuan, dan tata kelola arsip kegiatan program Paban III/Tahwil."
+  },
+  {
+    id: "seed-doktrin-01",
+    category: "DOKTRIN KOMPI PRODUKSI KETAHANAN PANGAN",
+    title: "Doktrin & Pedoman Operasional Kompi Produksi Ketahanan Pangan",
+    date: "2026-12-01",
+    status: "Berjalan",
+    location: "Satuan Kompi Produksi Ketahanan Pangan TNI AU",
+    docNumber: "Doktrin/Komprod-KP/Paban-III/XII/2026",
+    emblem: "logo-sbp.png",
+    description: "Pedoman organisasi, tugas pokok, dan mekanisme produksi pangan terstruktur pada Kompi Produksi Ketahanan Pangan."
+  }
+];
+
+let state = {
+  archives: [],
+  selectedCategory: "ALL",
+  searchQuery: "",
+  selectedStatus: "ALL",
+  isAdmin: false,
+  workerUrl: ""
+};
+
+async function sha256(text) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(text);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function ensurePasswordHash() {
+  let storedHash = localStorage.getItem(STORAGE_KEYS.PASSWORD_HASH);
+  if (!storedHash) {
+    storedHash = await sha256(DEFAULT_ADMIN_PASSWORD);
+    localStorage.setItem(STORAGE_KEYS.PASSWORD_HASH, storedHash);
+  }
+  return storedHash;
+}
+
+function saveLocalArchives(items) {
+  localStorage.setItem(STORAGE_KEYS.ARCHIVES, JSON.stringify(items));
+}
+
+function loadLocalArchives() {
+  const raw = localStorage.getItem(STORAGE_KEYS.ARCHIVES);
+  if (!raw) {
+    saveLocalArchives(INITIAL_ARCHIVES);
+    return [...INITIAL_ARCHIVES];
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [...INITIAL_ARCHIVES];
+  } catch {
+    return [...INITIAL_ARCHIVES];
+  }
+}
+
+function getWorkerBaseUrl() {
+  const saved = (localStorage.getItem(STORAGE_KEYS.WORKER_URL) || DEFAULT_WORKER_URL).trim();
+  return saved.replace(/\/+$/, "");
+}
+
+function setSyncBadge(isOnline, label) {
+  const badge = document.getElementById("syncBadge");
+  const text = document.getElementById("syncText");
+  badge.classList.toggle("online", isOnline);
+  badge.classList.toggle("offline", !isOnline);
+  text.textContent = label;
+}
+
+async function syncWithWorker(pushLocalIfNeeded = false) {
+  const baseUrl = getWorkerBaseUrl();
+  state.workerUrl = baseUrl;
+
+  if (!baseUrl) {
+    setSyncBadge(false, "Mode Lokal");
+    return false;
+  }
+
+  try {
+    const res = await fetch(`${baseUrl}/api/arsip`, { method: "GET" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const payload = await res.json();
+    const remoteItems = Array.isArray(payload) ? payload : payload.data;
+
+    if (Array.isArray(remoteItems)) {
+      if (remoteItems.length === 0 && pushLocalIfNeeded && state.archives.length > 0) {
+        await pushAllToWorker(state.archives);
+      } else {
+        state.archives = remoteItems;
+        saveLocalArchives(state.archives);
+      }
+      setSyncBadge(true, "Worker Terhubung");
+      renderAll();
+      return true;
     }
-};
+    throw new Error("Format data tidak sesuai");
+  } catch (err) {
+    console.warn("Sinkronisasi Worker gagal, gunakan cache lokal:", err);
+    setSyncBadge(false, "Lokal (Worker Offline)");
+    return false;
+  }
+}
 
-const OPSI_SEKTOR = ["Pertanian", "Perkebunan", "Peternakan", "Perikanan"];
+async function pushAllToWorker(items) {
+  const baseUrl = getWorkerBaseUrl();
+  if (!baseUrl) return false;
+  try {
+    const res = await fetch(`${baseUrl}/api/arsip`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: items })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    setSyncBadge(true, "Worker Terhubung");
+    return true;
+  } catch (err) {
+    console.warn("Gagal mengirim data ke Worker:", err);
+    setSyncBadge(false, "Lokal (Worker Offline)");
+    return false;
+  }
+}
 
-const el = {
-    jamWib: document.getElementById("jam-wib"),
-    jamWita: document.getElementById("jam-wita"),
-    jamWit: document.getElementById("jam-wit"),
-    cardJamWib: document.getElementById("card-jam-wib"),
-    cardJamWita: document.getElementById("card-jam-wita"),
-    cardJamWit: document.getElementById("card-jam-wit"),
-    tanggalOperasiHeader: document.getElementById("tanggal-operasi-header"),
-    statusSinkron: document.getElementById("status-sinkron"),
-    btnUpdateWaktu: document.getElementById("btn-update-waktu"),
-    layoutUtama: document.getElementById("layout-utama"),
-    btnToggleLebar: document.getElementById("btn-toggle-lebar"),
-    judulForm: document.getElementById("judul-form"),
-    form: document.getElementById("form-pangan"),
-    kodau: document.getElementById("kodau"),
-    lanud: document.getElementById("lanud"),
-    tanggal: document.getElementById("tanggal"),
-    pelapor: document.getElementById("pelapor"),
-    btnTambahKomoditasRow: document.getElementById("btn-tambah-komoditas-row"),
-    bulkList: document.getElementById("bulk-komoditas-list"),
-    btnSimpanForm: document.getElementById("btn-simpan-form"),
-    btnBatalEdit: document.getElementById("btn-batal-edit"),
-    aktivitasTerbaru: document.getElementById("aktivitas-terbaru"),
-    filterKodau: document.getElementById("filter-kodau"),
-    filterLanud: document.getElementById("filter-lanud"),
-    filterCari: document.getElementById("filter-cari"),
-    kpiJumlah: document.getElementById("kpi-jumlah"),
-    totalLuas: document.getElementById("total-luas"),
-    totalHasil: document.getElementById("total-hasil"),
-    outputTbody: document.getElementById("output-tbody"),
-    btnDownloadExcel: document.getElementById("btn-download-excel")
-};
+async function upsertArchiveToWorker(item) {
+  const baseUrl = getWorkerBaseUrl();
+  if (!baseUrl) return;
+  try {
+    const res = await fetch(`${baseUrl}/api/arsip`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(item)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    setSyncBadge(true, "Worker Terhubung");
+  } catch (err) {
+    console.warn("Gagal menyimpan item ke Worker:", err);
+    setSyncBadge(false, "Lokal (Worker Offline)");
+  }
+}
 
-let dbRef = null;
-let stateRecords = [];
-let editingLanudKey = null;
-let recentHighlightKey = null;
+async function deleteArchiveFromWorker(id) {
+  const baseUrl = getWorkerBaseUrl();
+  if (!baseUrl) return;
+  try {
+    const res = await fetch(`${baseUrl}/api/arsip/${encodeURIComponent(id)}`, {
+      method: "DELETE"
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    setSyncBadge(true, "Worker Terhubung");
+  } catch (err) {
+    console.warn("Gagal menghapus item di Worker:", err);
+    setSyncBadge(false, "Lokal (Worker Offline)");
+  }
+}
 
-function formatClockForTimeZone(dateObj, timeZone) {
-    return new Intl.DateTimeFormat("id-ID", {
-        timeZone,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function updateStats() {
+  const total = state.archives.length;
+  const countBy = (cat) => state.archives.filter((item) => item.category === cat).length;
+
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statSemarak").textContent = countBy("SEMARAK DIRGANTARA");
+  document.getElementById("statBintahwil").textContent = countBy("BINTAHWIL");
+  document.getElementById("statPangan").textContent = countBy("KETAHANAN PANGAN");
+  document.getElementById("statDoktrin").textContent =
+    countBy("ARSIP JUKNIS") + countBy("DOKTRIN KOMPI PRODUKSI KETAHANAN PANGAN");
+}
+
+function getFilteredArchives() {
+  const q = state.searchQuery.trim().toLowerCase();
+
+  return state.archives.filter((item) => {
+    const matchCategory =
+      state.selectedCategory === "ALL" || item.category === state.selectedCategory;
+    const matchStatus =
+      state.selectedStatus === "ALL" || item.status === state.selectedStatus;
+    const hay = [
+      item.category,
+      item.title,
+      item.location,
+      item.docNumber,
+      item.description,
+      item.date
+    ]
+      .join(" ")
+      .toLowerCase();
+    const matchSearch = !q || hay.includes(q);
+    return matchCategory && matchStatus && matchSearch;
+  });
+}
+
+function renderArchives() {
+  const container = document.getElementById("archiveList");
+  const filtered = getFilteredArchives();
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <p>Tidak ada arsip kegiatan yang sesuai dengan filter saat ini.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = filtered
+    .map((item) => {
+      const statusClass = `badge-status-${String(item.status || "Draft").toLowerCase()}`;
+      const emblemSrc = escapeHtml(item.emblem || "logo-sbp.png");
+
+      return `
+        <article class="archive-card">
+          <div>
+            <div class="card-top">
+              <div class="card-emblem">
+                <img src="${emblemSrc}" alt="Lambang" onerror="this.src='logo-sbp.png';" />
+              </div>
+              <div class="badge-group">
+                <span class="badge badge-cat">${escapeHtml(item.category)}</span>
+                <span class="badge ${statusClass}">${escapeHtml(item.status || "Draft")}</span>
+              </div>
+            </div>
+
+            <h3 class="card-title">${escapeHtml(item.title)}</h3>
+            <div class="card-meta">
+              <span><strong>Tanggal:</strong> ${escapeHtml(item.date || "-")}</span>
+              <span><strong>Satuan/Lokasi:</strong> ${escapeHtml(item.location || "-")}</span>
+              <span><strong>No. Dokumen:</strong> ${escapeHtml(item.docNumber || "-")}</span>
+            </div>
+            <p class="card-desc">${escapeHtml(item.description)}</p>
+          </div>
+
+          <div class="card-footer">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openDetailModal('${escapeHtml(item.id)}')">
+              Detail
+            </button>
+            ${
+              state.isAdmin
+                ? `
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-warning btn-sm" onclick="startEditArchive('${escapeHtml(item.id)}')">
+                      Edit
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removeArchive('${escapeHtml(item.id)}')">
+                      Hapus
+                    </button>
+                  </div>
+                `
+                : ""
+            }
+          </div>
+        </article>
+      `;
     })
-        .format(dateObj)
-        .replace(/\./g, ":");
+    .join("");
 }
 
-function getTodayDateWIB() {
-    const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Jakarta",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-    }).formatToParts(new Date());
-    const map = {};
-    parts.forEach((p) => { map[p.type] = p.value; });
-    return `${map.year}-${map.month}-${map.day}`;
-}
+function updateAdminUI() {
+  const panel = document.getElementById("adminPanel");
+  const toggleBtn = document.getElementById("btnAdminToggle");
 
-function getNowTimestampWIB() {
-    const now = new Date();
-    const tgl = getTodayDateWIB();
-    const jam = formatClockForTimeZone(now, "Asia/Jakarta");
-    return `${tgl} ${jam} WIB`;
-}
-
-function normalizeDateInput(val) {
-    const raw = String(val ?? "").trim();
-    if (!raw) return "";
-    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
-    const dmy = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
-    return "";
-}
-
-function formatDateDMY(val) {
-    const raw = String(val ?? "").trim();
-    if (!raw) return "-";
-    const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
-    return raw;
-}
-
-function updateClocks() {
-    const now = new Date();
-    const wib = formatClockForTimeZone(now, "Asia/Jakarta");
-    const wita = formatClockForTimeZone(now, "Asia/Makassar");
-    const wit = formatClockForTimeZone(now, "Asia/Jayapura");
-
-    if (el.jamWib) el.jamWib.textContent = wib;
-    if (el.jamWita) el.jamWita.textContent = wita;
-    if (el.jamWit) el.jamWit.textContent = wit;
-
-    if (el.cardJamWib) el.cardJamWib.textContent = `${wib} WIB`;
-    if (el.cardJamWita) el.cardJamWita.textContent = `${wita} WITA`;
-    if (el.cardJamWit) el.cardJamWit.textContent = `${wit} WIT`;
-
-    if (el.tanggalOperasiHeader) {
-        const tanggalIndo = new Intl.DateTimeFormat("id-ID", {
-            timeZone: "Asia/Jakarta",
-            weekday: "long",
-            day: "2-digit",
-            month: "long",
-            year: "numeric"
-        }).format(now).toUpperCase();
-        el.tanggalOperasiHeader.textContent = tanggalIndo;
-    }
-}
-
-function makeLanudKey(kodau, lanud) {
-    return `${kodau || ""}__${lanud || ""}`;
-}
-
-function parseNumber(val) {
-    const num = parseFloat(String(val ?? "").replace(",", "."));
-    return Number.isFinite(num) && num >= 0 ? num : 0;
-}
-
-function formatNumber(val) {
-    const num = parseNumber(val);
-    return Number.isInteger(num) ? String(num) : num.toLocaleString("id-ID", { maximumFractionDigits: 2 });
-}
-
-function escapeHtml(str) {
-    return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-}
-
-function buildInitialRecords() {
-    const today = getTodayDateWIB();
-    const records = [];
-    Object.entries(DATA_WILAYAH_LANUD).forEach(([kodau, lanudMap]) => {
-        Object.entries(lanudMap).forEach(([lanud, komoditasArr]) => {
-            komoditasArr.forEach((item, idx) => {
-                records.push({
-                    id: `${kodau}__${lanud}__${idx}`,
-                    tanggal: today,
-                    kodau,
-                    lanud,
-                    sektor: item.sektor || "Pertanian",
-                    komoditas: item.komoditas || "",
-                    masaTanam: normalizeDateInput(item.masaTanam),
-                    masaPanen: normalizeDateInput(item.masaPanen),
-                    luas: parseNumber(item.luas),
-                    hasil: parseNumber(item.hasil),
-                    kondisi: item.kondisi || "Sesuai",
-                    keterangan: item.keterangan || "",
-                    pelapor: "Tim Satgas Hanpangan Satuan",
-                    updateTerakhir: `Data awal (${today})`,
-                    isUpdated: false,
-                    updatedAtMs: 0
-                });
-            });
-        });
-    });
-    return records;
-}
-
-function saveLocal() {
-    try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(stateRecords));
-    } catch (_) {}
-}
-
-function loadLocal() {
-    try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : null;
-    } catch (_) {
-        return null;
-    }
-}
-
-function initStorage() {
-    const hasFirebase =
-        typeof firebase !== "undefined" &&
-        FIREBASE_CONFIG &&
-        FIREBASE_CONFIG.apiKey &&
-        FIREBASE_CONFIG.databaseURL;
-
-    if (hasFirebase) {
-        try {
-            if (!firebase.apps.length) {
-                firebase.initializeApp(FIREBASE_CONFIG);
-            }
-            dbRef = firebase.database().ref(FIREBASE_DB_PATH);
-            if (el.statusSinkron) {
-                el.statusSinkron.textContent = "Terhubung Realtime";
-                el.statusSinkron.className = "status-badge online";
-            }
-            dbRef.on("value", (snap) => {
-                const val = snap.val();
-                if (val) {
-                    stateRecords = Array.isArray(val) ? val : Object.values(val);
-                    saveLocal();
-                } else {
-                    stateRecords = loadLocal() || buildInitialRecords();
-                    dbRef.set(stateRecords);
-                }
-                renderAll();
-            });
-            return;
-        } catch (_) {}
-    }
-
-    if (el.statusSinkron) {
-        el.statusSinkron.textContent = "Mode Lokal";
-        el.statusSinkron.className = "status-badge";
-    }
-    stateRecords = loadLocal() || buildInitialRecords();
-    saveLocal();
-    renderAll();
-}
-
-function persistRecords() {
-    saveLocal();
-    if (dbRef) {
-        dbRef.set(stateRecords).catch(() => {});
-    }
-}
-
-function populateLanudSelect(kodauValue, selectedLanud = "") {
-    el.lanud.innerHTML = "";
-    if (!kodauValue || !DATA_WILAYAH_LANUD[kodauValue]) {
-        el.lanud.disabled = true;
-        el.lanud.innerHTML = `<option value="">-- Pilih KODAU Terlebih Dahulu --</option>`;
-        return;
-    }
-    el.lanud.disabled = false;
-    el.lanud.innerHTML = `<option value="">-- Pilih Satuan / Lanud --</option>`;
-    Object.keys(DATA_WILAYAH_LANUD[kodauValue]).forEach((lanudName) => {
-        const opt = document.createElement("option");
-        opt.value = lanudName;
-        opt.textContent = lanudName;
-        if (lanudName === selectedLanud) opt.selected = true;
-        el.lanud.appendChild(opt);
-    });
-}
-
-function createBulkCard(item = {}) {
-    const card = document.createElement("div");
-    const isTidakSesuai = item.kondisi === "Tidak Sesuai";
-    card.className = `bulk-item-card${isTidakSesuai ? " is-tidak-sesuai" : ""}`;
-
-    const sektorOptions = OPSI_SEKTOR.map(
-        (s) => `<option value="${s}" ${item.sektor === s ? "selected" : ""}>${s}</option>`
-    ).join("");
-
-    const tanamIso = escapeHtml(normalizeDateInput(item.masaTanam));
-    const panenIso = escapeHtml(normalizeDateInput(item.masaPanen));
-
-    card.innerHTML = `
-        <div class="bulk-item-top">
-            <input
-                type="text"
-                class="bulk-komoditas-nama"
-                placeholder="Nama Komoditas (mis. Padi, Jagung)"
-                value="${escapeHtml(item.komoditas || "")}"
-                required
-            >
-            <select class="bulk-sektor" aria-label="Sektor">${sektorOptions}</select>
-            <button type="button" class="btn-hapus-baris-bulk" title="Hapus komoditas">&times;</button>
-        </div>
-        <div class="bulk-kondisi-row">
-            <select class="bulk-kondisi-lapangan" aria-label="Kondisi Lapangan">
-                <option value="Sesuai" ${item.kondisi !== "Tidak Sesuai" ? "selected" : ""}>Sesuai</option>
-                <option value="Tidak Sesuai" ${isTidakSesuai ? "selected" : ""}>Tidak Sesuai</option>
-            </select>
-            <input
-                type="text"
-                class="bulk-keterangan-lapangan"
-                placeholder="Keterangan / catatan lapangan (opsional)"
-                value="${escapeHtml(item.keterangan || "")}"
-            >
-        </div>
-        <div class="bulk-item-grid">
-            <div class="bulk-mini-field">
-                <label>Masa Tanam</label>
-                <input type="date" class="bulk-masa-tanam" value="${tanamIso}">
-            </div>
-            <div class="bulk-mini-field">
-                <label>Masa Panen</label>
-                <input type="date" class="bulk-masa-panen" value="${panenIso}">
-            </div>
-            <div class="bulk-mini-field">
-                <label>Luas Lahan (M)</label>
-                <input type="number" step="any" min="0" class="bulk-luas" value="${parseNumber(item.luas)}">
-            </div>
-            <div class="bulk-mini-field">
-                <label>Hasil Panen (Ton)</label>
-                <input type="number" step="any" min="0" class="bulk-hasil" value="${parseNumber(item.hasil)}">
-            </div>
-        </div>
-    `;
-
-    const selKondisi = card.querySelector(".bulk-kondisi-lapangan");
-    selKondisi.addEventListener("change", () => {
-        card.classList.toggle("is-tidak-sesuai", selKondisi.value === "Tidak Sesuai");
-    });
-
-    card.querySelector(".btn-hapus-baris-bulk").addEventListener("click", () => {
-        card.remove();
-        refreshBulkTotalsBar();
-    });
-
-    card.querySelectorAll(".bulk-luas, .bulk-hasil").forEach((inp) => {
-        inp.addEventListener("input", refreshBulkTotalsBar);
-    });
-
-    return card;
-}
-
-function refreshBulkTotalsBar() {
-    const cards = Array.from(el.bulkList.querySelectorAll(".bulk-item-card"));
-    let totalsBar = el.bulkList.querySelector(".bulk-totals-bar");
-
-    if (!cards.length) {
-        if (totalsBar) totalsBar.remove();
-        if (!el.bulkList.querySelector(".bulk-empty")) {
-            el.bulkList.innerHTML = `<p class="bulk-empty">Belum ada komoditas. Klik <strong>+ Komoditas</strong> untuk menambah.</p>`;
-        }
-        return;
-    }
-
-    let sumLuas = 0;
-    let sumHasil = 0;
-    cards.forEach((c) => {
-        sumLuas += parseNumber(c.querySelector(".bulk-luas")?.value);
-        sumHasil += parseNumber(c.querySelector(".bulk-hasil")?.value);
-    });
-
-    if (!totalsBar) {
-        totalsBar = document.createElement("div");
-        totalsBar.className = "bulk-totals-bar";
-        el.bulkList.prepend(totalsBar);
-    }
-    totalsBar.innerHTML = `
-        <span>Item: <strong>${cards.length}</strong></span>
-        <span>Luas: <strong>${formatNumber(sumLuas)} M</strong></span>
-        <span>Hasil: <strong>${formatNumber(sumHasil)} Ton</strong></span>
-    `;
-}
-
-function loadBulkKomoditasForLanud(kodau, lanud) {
-    el.bulkList.innerHTML = "";
-    if (!kodau || !lanud) {
-        el.bulkList.innerHTML = `<p class="bulk-empty">Silakan pilih <strong>KODAU</strong> dan <strong>Satuan / Lanud</strong> terlebih dahulu.</p>`;
-        return;
-    }
-
-    const existing = stateRecords.filter((r) => r.kodau === kodau && r.lanud === lanud);
-    const sourceItems = existing.length
-        ? existing
-        : (DATA_WILAYAH_LANUD[kodau]?.[lanud] || []);
-
-    if (existing.length) {
-        if (!el.tanggal.value) el.tanggal.value = existing[0].tanggal || getTodayDateWIB();
-        if (!el.pelapor.value && existing[0].pelapor && existing[0].pelapor !== "Tim Satgas Hanpangan Satuan") {
-            el.pelapor.value = existing[0].pelapor;
-        }
-    } else if (!el.tanggal.value) {
-        el.tanggal.value = getTodayDateWIB();
-    }
-
-    sourceItems.forEach((item) => {
-        el.bulkList.appendChild(createBulkCard(item));
-    });
-    refreshBulkTotalsBar();
-}
-
-function resetForm() {
-    editingLanudKey = null;
-    el.judulForm.textContent = "Update Semua Komoditas Lanud";
-    el.btnSimpanForm.textContent = "Simpan Semua Komoditas Lanud";
-    el.btnBatalEdit.hidden = true;
-    el.kodau.value = "";
-    populateLanudSelect("");
-    el.tanggal.value = getTodayDateWIB();
-    el.pelapor.value = "";
-    el.bulkList.innerHTML = `<p class="bulk-empty">Silakan pilih <strong>KODAU</strong> dan <strong>Satuan / Lanud</strong> terlebih dahulu.</p>`;
-    renderAll();
-}
-
-function groupRecordsByLanud(records) {
-    const map = new Map();
-
-    records.forEach((rec) => {
-        const key = makeLanudKey(rec.kodau, rec.lanud);
-        if (!map.has(key)) {
-            map.set(key, {
-                key,
-                kodau: rec.kodau,
-                lanud: rec.lanud,
-                tanggal: rec.tanggal || getTodayDateWIB(),
-                pelapor: rec.pelapor || "Tim Satgas Hanpangan Satuan",
-                updateTerakhir: rec.updateTerakhir || `Data awal (${rec.tanggal || getTodayDateWIB()})`,
-                isUpdated: Boolean(rec.isUpdated),
-                updatedAtMs: Number(rec.updatedAtMs || 0),
-                totalLuas: 0,
-                totalHasil: 0,
-                items: []
-            });
-        }
-        const grp = map.get(key);
-        grp.items.push(rec);
-        grp.totalLuas += parseNumber(rec.luas);
-        grp.totalHasil += parseNumber(rec.hasil);
-        if (rec.tanggal && rec.tanggal > grp.tanggal) grp.tanggal = rec.tanggal;
-        if (rec.pelapor) grp.pelapor = rec.pelapor;
-        if (Number(rec.updatedAtMs || 0) >= grp.updatedAtMs && rec.updateTerakhir) {
-            grp.updatedAtMs = Number(rec.updatedAtMs || 0);
-            grp.updateTerakhir = rec.updateTerakhir;
-            grp.isUpdated = Boolean(rec.isUpdated);
-        }
-    });
-
-    const kodauOrder = { "KODAU I": 1, "KODAU II": 2, "KODAU III": 3 };
-    return Array.from(map.values()).sort((a, b) => {
-        const ka = kodauOrder[a.kodau] ?? 99;
-        const kb = kodauOrder[b.kodau] ?? 99;
-        if (ka !== kb) return ka - kb;
-        return a.lanud.localeCompare(b.lanud, "id");
-    });
-}
-
-function getFilteredRecords() {
-    const fKodau = el.filterKodau.value;
-    const fLanud = el.filterLanud.value;
-    const q = (el.filterCari.value || "").trim().toLowerCase();
-
-    return stateRecords.filter((r) => {
-        if (fKodau !== "ALL" && r.kodau !== fKodau) return false;
-        if (fLanud !== "ALL" && r.lanud !== fLanud) return false;
-        if (q) {
-            const hay = `${r.kodau} ${r.lanud} ${r.sektor} ${r.komoditas} ${r.pelapor} ${r.keterangan}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-        }
-        return true;
-    });
-}
-
-function populateFilterLanud() {
-    const selectedKodau = el.filterKodau.value;
-    const prevLanud = el.filterLanud.value;
-    const lanudSet = new Set();
-
-    Object.entries(DATA_WILAYAH_LANUD).forEach(([kodau, lanudMap]) => {
-        if (selectedKodau === "ALL" || selectedKodau === kodau) {
-            Object.keys(lanudMap).forEach((l) => lanudSet.add(l));
-        }
-    });
-    stateRecords.forEach((r) => {
-        if (selectedKodau === "ALL" || selectedKodau === r.kodau) {
-            if (r.lanud) lanudSet.add(r.lanud);
-        }
-    });
-
-    const sortedLanud = Array.from(lanudSet).sort((a, b) => a.localeCompare(b, "id"));
-    el.filterLanud.innerHTML = `<option value="ALL">Semua Lanud (${sortedLanud.length})</option>`;
-    sortedLanud.forEach((l) => {
-        const opt = document.createElement("option");
-        opt.value = l;
-        opt.textContent = l;
-        if (l === prevLanud) opt.selected = true;
-        el.filterLanud.appendChild(opt);
-    });
-}
-
-function renderKPI(filteredRecords) {
-    const sumLuas = filteredRecords.reduce((acc, r) => acc + parseNumber(r.luas), 0);
-    const sumHasil = filteredRecords.reduce((acc, r) => acc + parseNumber(r.hasil), 0);
-
-    el.kpiJumlah.textContent = `${filteredRecords.length} Data`;
-    el.totalLuas.textContent = `${formatNumber(sumLuas)} M`;
-    el.totalHasil.textContent = `${formatNumber(sumHasil)} Ton`;
-}
-
-function renderTable(groups) {
-    el.outputTbody.innerHTML = "";
-
-    if (!groups.length) {
-        el.outputTbody.innerHTML = `
-            <tr>
-                <td colspan="11" style="text-align:center; padding:18px; color:#475569;">
-                    Tidak ada data yang sesuai dengan filter saat ini.
-                </td>
-            </tr>
-        `;
-        return;
-    }
-
-    groups.forEach((grp, idx) => {
-        const tr = document.createElement("tr");
-        if (recentHighlightKey && grp.key === recentHighlightKey) {
-            tr.classList.add("row-recent");
-        }
-        if (editingLanudKey && grp.key === editingLanudKey) {
-            tr.classList.add("row-editing");
-        }
-
-        const sektorUnik = Array.from(new Set(grp.items.map((i) => i.sektor).filter(Boolean))).join(", ") || "-";
-
-        const chipsHtml = grp.items
-            .map((it) => {
-                const tidakSesuai = it.kondisi === "Tidak Sesuai";
-                const infoAngka = `${formatNumber(it.luas)} M • ${formatNumber(it.hasil)} Ton`;
-                const ket = it.keterangan ? ` (${escapeHtml(it.keterangan)})` : "";
-                return `<span class="komoditas-chip ${tidakSesuai ? "komoditas-chip-tidak-sesuai" : ""}">
-                    <strong>${escapeHtml(it.komoditas)}</strong>: ${infoAngka}${ket}
-                    ${tidakSesuai ? `<span class="badge-tidak-sesuai">Tidak Sesuai</span>` : ""}
-                </span>`;
-            })
-            .join("");
-
-        const jumlahBadge = `<span class="badge-jumlah-komoditas">${grp.items.length} Komoditas</span>`;
-
-        const jadwalTanamHtml = grp.items
-            .map((it) => `
-                <div class="jadwal-item">
-                    <strong>${escapeHtml(it.komoditas)}</strong>
-                    <span>${escapeHtml(formatDateDMY(it.masaTanam))}</span>
-                </div>
-            `)
-            .join("");
-
-        const jadwalPanenHtml = grp.items
-            .map((it) => `
-                <div class="jadwal-item">
-                    <strong>${escapeHtml(it.komoditas)}</strong>
-                    <span>${escapeHtml(formatDateDMY(it.masaPanen))}</span>
-                </div>
-            `)
-            .join("");
-
-        const badgeClass = grp.isUpdated ? "badge-riwayat diedit" : "badge-riwayat";
-
-        tr.innerHTML = `
-            <td>${idx + 1}</td>
-            <td>${escapeHtml(grp.tanggal)}</td>
-            <td>${escapeHtml(grp.kodau)}</td>
-            <td><strong>${escapeHtml(grp.lanud)}</strong></td>
-            <td>${escapeHtml(sektorUnik)}</td>
-            <td class="cell-komoditas-gabungan">${chipsHtml}${jumlahBadge}</td>
-            <td class="cell-jadwal-komoditas">${jadwalTanamHtml}</td>
-            <td class="cell-jadwal-komoditas">${jadwalPanenHtml}</td>
-            <td class="cell-edit" contenteditable="true" spellcheck="false" data-lanud-key="${escapeHtml(grp.key)}">${escapeHtml(grp.pelapor)}</td>
-            <td class="cell-update-terakhir"><span class="${badgeClass}">${escapeHtml(grp.updateTerakhir)}</span></td>
-            <td>
-                <div class="aksi-cell">
-                    <button type="button" class="btn-edit" data-action="edit" data-key="${escapeHtml(grp.key)}">Update Lanud</button>
-                    <button type="button" class="btn-hapus" data-action="delete" data-key="${escapeHtml(grp.key)}">Hapus</button>
-                </div>
-            </td>
-        `;
-
-        const pelaporCell = tr.querySelector("td.cell-edit");
-        pelaporCell.addEventListener("blur", () => {
-            const newPelapor = pelaporCell.textContent.trim();
-            if (!newPelapor || newPelapor === grp.pelapor) {
-                pelaporCell.textContent = grp.pelapor;
-                return;
-            }
-            const ts = getNowTimestampWIB();
-            const nowMs = Date.now();
-            stateRecords = stateRecords.map((r) => {
-                if (makeLanudKey(r.kodau, r.lanud) === grp.key) {
-                    return {
-                        ...r,
-                        pelapor: newPelapor,
-                        updateTerakhir: `Di-update (${ts})`,
-                        isUpdated: true,
-                        updatedAtMs: nowMs
-                    };
-                }
-                return r;
-            });
-            recentHighlightKey = grp.key;
-            persistRecords();
-            if (el.aktivitasTerbaru) {
-                el.aktivitasTerbaru.className = "aktivitas-bar terupdate";
-                el.aktivitasTerbaru.textContent = `Pelapor ${grp.lanud} diperbarui menjadi "${newPelapor}" pada ${ts}.`;
-            }
-            renderAll();
-        });
-
-        pelaporCell.addEventListener("keydown", (ev) => {
-            if (ev.key === "Enter") {
-                ev.preventDefault();
-                pelaporCell.blur();
-            }
-        });
-
-        el.outputTbody.appendChild(tr);
-    });
+  if (state.isAdmin) {
+    panel.classList.remove("hidden");
+    toggleBtn.textContent = "Admin Aktif";
+  } else {
+    panel.classList.add("hidden");
+    toggleBtn.textContent = "Login Admin";
+    resetArchiveForm();
+  }
+  renderArchives();
 }
 
 function renderAll() {
-    populateFilterLanud();
-    const filtered = getFilteredRecords();
-    renderKPI(filtered);
-    const groups = groupRecordsByLanud(filtered);
-    renderTable(groups);
+  updateStats();
+  renderArchives();
 }
 
-el.kodau.addEventListener("change", () => {
-    populateLanudSelect(el.kodau.value);
-    el.bulkList.innerHTML = `<p class="bulk-empty">Silakan pilih <strong>Satuan / Lanud</strong> untuk memuat daftar komoditas.</p>`;
-});
+function openModal(id) {
+  document.getElementById(id)?.classList.remove("hidden");
+}
 
-el.lanud.addEventListener("change", () => {
-    loadBulkKomoditasForLanud(el.kodau.value, el.lanud.value);
-});
+function closeModal(id) {
+  document.getElementById(id)?.classList.add("hidden");
+}
 
-el.btnTambahKomoditasRow.addEventListener("click", () => {
-    if (!el.kodau.value || !el.lanud.value) {
-        alert("Silakan pilih KODAU dan Satuan / Lanud terlebih dahulu.");
-        return;
-    }
-    const emptyMsg = el.bulkList.querySelector(".bulk-empty");
-    if (emptyMsg) emptyMsg.remove();
-    el.bulkList.appendChild(
-        createBulkCard({
-            sektor: "Pertanian",
-            komoditas: "",
-            masaTanam: "",
-            masaPanen: "",
-            luas: 0,
-            hasil: 0,
-            kondisi: "Sesuai",
-            keterangan: ""
-        })
-    );
-    refreshBulkTotalsBar();
-});
+window.openDetailModal = function (id) {
+  const item = state.archives.find((a) => a.id === id);
+  if (!item) return;
 
-el.form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const kodau = el.kodau.value.trim();
-    const lanud = el.lanud.value.trim();
-    const tanggal = el.tanggal.value || getTodayDateWIB();
-    const pelapor = el.pelapor.value.trim();
+  document.getElementById("detailTitle").textContent = item.title;
+  document.getElementById("detailBody").innerHTML = `
+    <p><strong>Kategori Program:</strong> ${escapeHtml(item.category)}</p>
+    <p><strong>Tanggal Kegiatan / Dokumen:</strong> ${escapeHtml(item.date || "-")}</p>
+    <p><strong>Status:</strong> ${escapeHtml(item.status || "-")}</p>
+    <p><strong>Satuan / Lokasi:</strong> ${escapeHtml(item.location || "-")}</p>
+    <p><strong>Nomor Surat / Juknis / Doktrin:</strong> ${escapeHtml(item.docNumber || "-")}</p>
+    <hr style="border-color: rgba(255,255,255,0.12);" />
+    <p><strong>Uraian / Ringkasan:</strong></p>
+    <p>${escapeHtml(item.description)}</p>
+  `;
+  openModal("detailModal");
+};
 
-    if (!kodau || !lanud || !pelapor) {
-        alert("Mohon lengkapi KODAU, Satuan / Lanud, dan Petugas Pelapor.");
-        return;
-    }
+window.startEditArchive = function (id) {
+  if (!state.isAdmin) return;
+  const item = state.archives.find((a) => a.id === id);
+  if (!item) return;
 
-    const cards = Array.from(el.bulkList.querySelectorAll(".bulk-item-card"));
-    if (!cards.length) {
-        alert("Tambahkan minimal 1 komoditas sebelum menyimpan.");
-        return;
-    }
+  document.getElementById("editId").value = item.id;
+  document.getElementById("programCategory").value = item.category;
+  document.getElementById("activityDate").value = item.date || "";
+  document.getElementById("statusBadge").value = item.status || "Terverifikasi";
+  document.getElementById("activityTitle").value = item.title || "";
+  document.getElementById("locationUnit").value = item.location || "";
+  document.getElementById("docNumber").value = item.docNumber || "";
+  document.getElementById("emblemPreset").value = item.emblem || "logo-sbp.png";
+  document.getElementById("description").value = item.description || "";
 
-    const ts = getNowTimestampWIB();
-    const nowMs = Date.now();
-    const targetKey = makeLanudKey(kodau, lanud);
+  document.getElementById("formTitle").textContent = "Edit Arsip Kegiatan";
+  document.getElementById("btnSubmitForm").textContent = "Perbarui Arsip";
+  document.getElementById("btnCancelEdit").classList.remove("hidden");
+  document.getElementById("adminPanel").scrollIntoView({ behavior: "smooth" });
+};
 
-    const newItems = cards.map((card, idx) => {
-        const komoditas = (card.querySelector(".bulk-komoditas-nama")?.value || "").trim() || `Komoditas ${idx + 1}`;
-        const sektor = card.querySelector(".bulk-sektor")?.value || "Pertanian";
-        const kondisi = card.querySelector(".bulk-kondisi-lapangan")?.value || "Sesuai";
-        const keterangan = (card.querySelector(".bulk-keterangan-lapangan")?.value || "").trim();
-        const masaTanam = normalizeDateInput(card.querySelector(".bulk-masa-tanam")?.value);
-        const masaPanen = normalizeDateInput(card.querySelector(".bulk-masa-panen")?.value);
-        const luas = parseNumber(card.querySelector(".bulk-luas")?.value);
-        const hasil = parseNumber(card.querySelector(".bulk-hasil")?.value);
+window.removeArchive = async function (id) {
+  if (!state.isAdmin) return;
+  const target = state.archives.find((a) => a.id === id);
+  if (!target) return;
 
-        return {
-            id: `${kodau}__${lanud}__${nowMs}__${idx}`,
-            tanggal,
-            kodau,
-            lanud,
-            sektor,
-            komoditas,
-            masaTanam,
-            masaPanen,
-            luas,
-            hasil,
-            kondisi,
-            keterangan,
-            pelapor,
-            updateTerakhir: `Di-update (${ts})`,
-            isUpdated: true,
-            updatedAtMs: nowMs
-        };
+  if (!confirm(`Hapus arsip "${target.title}"?`)) return;
+
+  state.archives = state.archives.filter((a) => a.id !== id);
+  saveLocalArchives(state.archives);
+  await deleteArchiveFromWorker(id);
+  renderAll();
+};
+
+function resetArchiveForm() {
+  document.getElementById("archiveForm").reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("formTitle").textContent = "Tambah Arsip Kegiatan Baru";
+  document.getElementById("btnSubmitForm").textContent = "Simpan Arsip";
+  document.getElementById("btnCancelEdit").classList.add("hidden");
+}
+
+function bindEvents() {
+  document.querySelectorAll("[data-close]").forEach((btn) => {
+    btn.addEventListener("click", () => closeModal(btn.dataset.close));
+  });
+
+  document.querySelectorAll(".modal").forEach((modal) => {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.add("hidden");
     });
+  });
 
-    stateRecords = stateRecords.filter((r) => makeLanudKey(r.kodau, r.lanud) !== targetKey);
-    stateRecords.push(...newItems);
+  document.querySelectorAll(".cat-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.selectedCategory = btn.dataset.category;
+      renderArchives();
+    });
+  });
 
-    recentHighlightKey = targetKey;
-    persistRecords();
+  document.getElementById("searchInput").addEventListener("input", (e) => {
+    state.searchQuery = e.target.value;
+    renderArchives();
+  });
 
-    if (el.aktivitasTerbaru) {
-        el.aktivitasTerbaru.className = "aktivitas-bar terupdate";
-        el.aktivitasTerbaru.textContent = `Berhasil meng-update ${newItems.length} komoditas untuk ${lanud} (${kodau}) oleh ${pelapor} pada ${ts}.`;
+  document.getElementById("statusFilter").addEventListener("change", (e) => {
+    state.selectedStatus = e.target.value;
+    renderArchives();
+  });
+
+  document.getElementById("btnAdminToggle").addEventListener("click", () => {
+    if (state.isAdmin) {
+      document.getElementById("adminPanel").classList.remove("hidden");
+      return;
+    }
+    document.getElementById("loginError").classList.add("hidden");
+    document.getElementById("adminPasswordInput").value = "";
+    openModal("loginModal");
+  });
+
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const inputPass = document.getElementById("adminPasswordInput").value;
+    const expectedHash = await ensurePasswordHash();
+    const inputHash = await sha256(inputPass);
+
+    if (inputHash === expectedHash) {
+      state.isAdmin = true;
+      closeModal("loginModal");
+      updateAdminUI();
+    } else {
+      document.getElementById("loginError").classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("btnLogoutAdmin").addEventListener("click", () => {
+    state.isAdmin = false;
+    updateAdminUI();
+  });
+
+  document.getElementById("btnChangePassword").addEventListener("click", () => {
+    document.getElementById("passwordForm").reset();
+    document.getElementById("passwordFeedback").classList.add("hidden");
+    openModal("passwordModal");
+  });
+
+  document.getElementById("passwordForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const currentPass = document.getElementById("currentPasswordInput").value;
+    const newPass = document.getElementById("newPasswordInput").value;
+    const confirmPass = document.getElementById("confirmPasswordInput").value;
+    const feedback = document.getElementById("passwordFeedback");
+
+    const currentHash = await sha256(currentPass);
+    const expectedHash = await ensurePasswordHash();
+
+    if (currentHash !== expectedHash) {
+      feedback.textContent = "Password saat ini tidak sesuai.";
+      feedback.classList.remove("hidden");
+      return;
     }
 
-    resetForm();
-});
-
-el.btnBatalEdit.addEventListener("click", resetForm);
-
-el.outputTbody.addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-action]");
-    if (!btn) return;
-    const action = btn.dataset.action;
-    const key = btn.dataset.key;
-    if (!key) return;
-
-    const grpRecords = stateRecords.filter((r) => makeLanudKey(r.kodau, r.lanud) === key);
-    if (!grpRecords.length) return;
-
-    const sample = grpRecords[0];
-
-    if (action === "edit") {
-        editingLanudKey = key;
-        el.judulForm.textContent = `Update Komoditas — ${sample.lanud}`;
-        el.btnSimpanForm.textContent = "Simpan Perubahan Lanud";
-        el.btnBatalEdit.hidden = false;
-        el.kodau.value = sample.kodau;
-        populateLanudSelect(sample.kodau, sample.lanud);
-        el.tanggal.value = sample.tanggal || getTodayDateWIB();
-        el.pelapor.value = sample.pelapor || "";
-
-        el.bulkList.innerHTML = "";
-        grpRecords.forEach((rec) => el.bulkList.appendChild(createBulkCard(rec)));
-        refreshBulkTotalsBar();
-        renderAll();
-        document.getElementById("bagian-input")?.scrollIntoView({ behavior: "smooth" });
-    } else if (action === "delete") {
-        if (!confirm(`Hapus seluruh data komoditas untuk ${sample.lanud} (${sample.kodau})?`)) return;
-        stateRecords = stateRecords.filter((r) => makeLanudKey(r.kodau, r.lanud) !== key);
-        if (editingLanudKey === key) resetForm();
-        persistRecords();
-        if (el.aktivitasTerbaru) {
-            el.aktivitasTerbaru.className = "aktivitas-bar";
-            el.aktivitasTerbaru.textContent = `Data komoditas ${sample.lanud} (${sample.kodau}) telah dihapus.`;
-        }
-        renderAll();
+    if (newPass !== confirmPass) {
+      feedback.textContent = "Konfirmasi password baru tidak cocok.";
+      feedback.classList.remove("hidden");
+      return;
     }
-});
 
-el.btnToggleLebar.addEventListener("click", () => {
-    const expanded = el.layoutUtama.classList.toggle("table-expanded");
-    el.btnToggleLebar.setAttribute("aria-pressed", String(expanded));
-    el.btnToggleLebar.textContent = expanded ? "Kecilkan Tabel" : "Perlebar Tabel";
-});
+    const newHash = await sha256(newPass);
+    localStorage.setItem(STORAGE_KEYS.PASSWORD_HASH, newHash);
+    closeModal("passwordModal");
+    alert("Password admin berhasil diperbarui.");
+  });
 
-el.btnUpdateWaktu.addEventListener("click", () => {
-    updateClocks();
-    if (el.aktivitasTerbaru) {
-        el.aktivitasTerbaru.className = "aktivitas-bar terupdate";
-        el.aktivitasTerbaru.textContent = `Waktu wilayah operasi diperbarui pada ${getNowTimestampWIB()}.`;
+  document.getElementById("archiveForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!state.isAdmin) return;
+
+    const existingId = document.getElementById("editId").value.trim();
+    const record = {
+      id: existingId || `arsip-${Date.now()}`,
+      category: document.getElementById("programCategory").value,
+      date: document.getElementById("activityDate").value,
+      status: document.getElementById("statusBadge").value,
+      title: document.getElementById("activityTitle").value.trim(),
+      location: document.getElementById("locationUnit").value.trim(),
+      docNumber: document.getElementById("docNumber").value.trim(),
+      emblem: document.getElementById("emblemPreset").value,
+      description: document.getElementById("description").value.trim()
+    };
+
+    if (existingId) {
+      state.archives = state.archives.map((item) => (item.id === existingId ? record : item));
+    } else {
+      state.archives = [record, ...state.archives];
     }
-});
 
-el.filterKodau.addEventListener("change", () => {
-    el.filterLanud.value = "ALL";
+    saveLocalArchives(state.archives);
+    await upsertArchiveToWorker(record);
+    resetArchiveForm();
     renderAll();
-});
+  });
 
-el.filterLanud.addEventListener("change", renderAll);
-el.filterCari.addEventListener("input", renderAll);
+  document.getElementById("btnCancelEdit").addEventListener("click", resetArchiveForm);
 
-el.btnDownloadExcel.addEventListener("click", () => {
-    if (typeof XLSX === "undefined") {
-        alert("Library Excel belum termuat.");
-        return;
+  document.getElementById("btnSyncNow").addEventListener("click", async () => {
+    const ok = await syncWithWorker(true);
+    alert(
+      ok
+        ? "Data berhasil disinkronkan dengan Cloudflare Worker."
+        : "Belum terhubung ke Cloudflare Worker. Data tersimpan di browser (localStorage)."
+    );
+  });
+
+  document.getElementById("btnExportJson").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state.archives, null, 2)], {
+      type: "application/json"
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `arsip-paban3-sterau-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed)) throw new Error("JSON harus berupa array");
+      state.archives = parsed;
+      saveLocalArchives(state.archives);
+      await pushAllToWorker(state.archives);
+      renderAll();
+      alert("Data JSON berhasil diimpor.");
+    } catch (err) {
+      alert(`Gagal mengimpor JSON: ${err.message}`);
+    } finally {
+      e.target.value = "";
     }
-    const filtered = getFilteredRecords();
-    const rows = filtered.map((r, i) => ({
-        No: i + 1,
-        Tanggal: r.tanggal,
-        KODAU: r.kodau,
-        Lanud: r.lanud,
-        Sektor: r.sektor,
-        Komoditas: r.komoditas,
-        "Masa Tanam": formatDateDMY(r.masaTanam),
-        "Masa Panen": formatDateDMY(r.masaPanen),
-        "Luas (M)": parseNumber(r.luas),
-        "Hasil (Ton)": parseNumber(r.hasil),
-        Kondisi: r.kondisi || "Sesuai",
-        Keterangan: r.keterangan || "",
-        Pelapor: r.pelapor,
-        "Update Terakhir": r.updateTerakhir
-    }));
+  });
 
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Ketahanan Pangan TNI AU");
-    XLSX.writeFile(wb, `Ketahanan_Pangan_TNI_AU_${getTodayDateWIB()}.xlsx`);
-});
+  document.getElementById("btnOpenWorkerModal").addEventListener("click", () => {
+    document.getElementById("workerUrlInput").value = getWorkerBaseUrl();
+    document.getElementById("workerStatusMessage").textContent = "";
+    openModal("workerModal");
+  });
 
-el.tanggal.value = getTodayDateWIB();
-updateClocks();
-setInterval(updateClocks, 1000);
-initStorage();
+  document.getElementById("btnTestWorker").addEventListener("click", async () => {
+    const url = document.getElementById("workerUrlInput").value.trim().replace(/\/+$/, "");
+    const statusEl = document.getElementById("workerStatusMessage");
+    if (!url) {
+      statusEl.textContent = "URL kosong — mode penyimpanan lokal (localStorage) akan digunakan.";
+      return;
+    }
+    statusEl.textContent = "Menguji koneksi ke Cloudflare Worker...";
+    try {
+      const res = await fetch(`${url}/api/arsip`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      statusEl.textContent = "Koneksi berhasil! Endpoint /api/arsip merespons normal.";
+    } catch (err) {
+      statusEl.textContent = `Gagal terhubung: ${err.message}`;
+    }
+  });
+
+  document.getElementById("workerForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const url = document.getElementById("workerUrlInput").value.trim().replace(/\/+$/, "");
+    localStorage.setItem(STORAGE_KEYS.WORKER_URL, url);
+    closeModal("workerModal");
+    await syncWithWorker(true);
+  });
+}
+
+async function initApp() {
+  await ensurePasswordHash();
+  state.archives = loadLocalArchives();
+  bindEvents();
+  renderAll();
+  await syncWithWorker(false);
+}
+
+initApp();
