@@ -1,376 +1,307 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#030d1a">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Dashboard Ketahanan Pangan TNI Angkatan Udara — Markas Besar TNI Angkatan Udara</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261215a">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arsip Kegiatan Program PABAN III / TAHWIL STERAU</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body class="tniau-dashboard">
-    <!-- TOP BAR PROTOKOL & ZONA WAKTU WILAYAH -->
-    <div class="au-topbar">
-        <div class="wrapper topbar-inner">
-            <span class="topbar-unit">
-                <span class="topbar-logo-frame" aria-hidden="true">
-                    <img
-                        src="logo-sbp.png"
-                        alt="Logo TNI AU"
-                        class="topbar-tniau-icon"
-                    >
-                    <svg class="topbar-fallback-svg" viewBox="0 0 100 100" width="16" height="16" role="img" aria-label="Logo TNI AU">
-                        <defs>
-                            <radialGradient id="topSbpMedallion" cx="50%" cy="35%" r="65%">
-                                <stop offset="0%" stop-color="#1976a8"/>
-                                <stop offset="65%" stop-color="#062f47"/>
-                                <stop offset="100%" stop-color="#010d1a"/>
-                            </radialGradient>
-                            <linearGradient id="topSbpGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#fef08a"/>
-                                <stop offset="50%" stop-color="#eab308"/>
-                                <stop offset="100%" stop-color="#92400e"/>
-                            </linearGradient>
-                        </defs>
-                        <circle cx="50" cy="50" r="46.5" fill="url(#topSbpMedallion)" stroke="url(#topSbpGold)" stroke-width="4"/>
-                        <path d="M50 20 L53.5 30 L64 30.5 L55.8 37 L58.6 47 L50 41.2 L41.4 47 L44.2 37 L36 30.5 L46.5 30 Z" fill="url(#topSbpGold)"/>
-                        <path d="M14 50 Q32 39 46 49 Q33 53.5 14 50 Z" fill="url(#topSbpGold)"/>
-                        <path d="M86 50 Q68 39 54 49 Q67 53.5 86 50 Z" fill="url(#topSbpGold)"/>
-                    </svg>
-                </span>
-                MARKAS BESAR TNI ANGKATAN UDARA
-            </span>
-            <div class="topbar-right">
-                <div class="waktu-wilayah-strip" aria-label="Waktu Wilayah Operasi TNI AU">
-                    <span class="jam-chip" title="Waktu Indonesia Barat (KODAU I)">
-                        <strong>WIB:</strong> <span id="jam-wib">--:--:--</span>
-                    </span>
-                    <span class="jam-chip" title="Waktu Indonesia Tengah (KODAU II)">
-                        <strong>WITA:</strong> <span id="jam-wita">--:--:--</span>
-                    </span>
-                    <span class="jam-chip" title="Waktu Indonesia Timur (KODAU III)">
-                        <strong>WIT:</strong> <span id="jam-wit">--:--:--</span>
-                    </span>
-                </div>
-                <button type="button" id="btn-update-waktu" class="btn-sync-top">Update Waktu</button>
-            </div>
-        </div>
-    </div>
+<body>
+  <div class="bg-layer" aria-hidden="true"></div>
+  <div class="bg-overlay" aria-hidden="true"></div>
 
-    <!-- HEADER UTAMA -->
-    <header class="au-header">
-        <div class="wrapper header-flex">
-            <div class="header-brand">
-                <div class="emblem-cluster" aria-label="Lambang TNI AU dan Lambang Markas Besar TNI Angkatan Udara">
-                    <div class="emblem-ring emblem-ring-primary" title="Swa Bhuwana Paksa — TNI Angkatan Udara">
-                        <div class="emblem-frame">
-                            <img
-                                src="logo-sbp.png"
-                                alt="Lambang Swa Bhuwana Paksa"
-                                class="emblem-img"
-                            >
-                            <svg class="sbp-fallback-svg" viewBox="0 0 100 100" width="66" height="66" role="img" aria-label="Logo Swa Bhuwana Paksa">
-                                <defs>
-                                    <radialGradient id="sbpMedallion" cx="50%" cy="35%" r="65%">
-                                        <stop offset="0%" stop-color="#1976a8"/>
-                                        <stop offset="65%" stop-color="#062f47"/>
-                                        <stop offset="100%" stop-color="#010d1a"/>
-                                    </radialGradient>
-                                    <linearGradient id="sbpGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#fef08a"/>
-                                        <stop offset="48%" stop-color="#eab308"/>
-                                        <stop offset="100%" stop-color="#92400e"/>
-                                    </linearGradient>
-                                </defs>
-                                <circle cx="50" cy="50" r="46.5" fill="url(#sbpMedallion)" stroke="url(#sbpGold)" stroke-width="3.5"/>
-                                <path d="M50 19 L53.6 29 L64 29.5 L55.8 36 L58.6 46 L50 40.2 L41.4 46 L44.2 36 L36 29.5 L46.4 29 Z" fill="url(#sbpGold)"/>
-                                <path d="M13 48 Q31 37 45 47 Q32 51.5 13 48 Z" fill="url(#sbpGold)"/>
-                                <path d="M87 48 Q69 37 55 47 Q68 51.5 87 48 Z" fill="url(#sbpGold)"/>
-                                <path d="M12 67.5 Q50 59 88 67.5 L84.5 80.5 Q50 72 15.5 80.5 Z" fill="#021121" stroke="url(#sbpGold)" stroke-width="1.6"/>
-                                <text x="50" y="75" text-anchor="middle" fill="#fef08a" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="6.4" font-weight="800" letter-spacing="0.7">SWA BHUWANA PAKSA</text>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="emblem-ring emblem-ring-sterau" title="Lambang Markas Besar TNI Angkatan Udara">
-                        <div class="emblem-frame emblem-frame-sterau">
-                            <img
-                                src="LOGO STERAU.png.png"
-                                alt="Lambang Markas Besar TNI Angkatan Udara"
-                                class="emblem-img sterau-logo-img"
-                            >
-                            <span class="sterau-fallback-badge" aria-hidden="true">MABES AU</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="header-kiri">
-                    <div class="header-badges-row">
-                        <span class="tag-mabes">MARKAS BESAR TNI ANGKATAN UDARA</span>
-                        <span class="tag-sterau-pill">SWA BHUWANA PAKSA</span>
-                    </div>
-                    <h1>DASHBOARD KETAHANAN PANGAN TNI ANGKATAN UDARA</h1>
-                    <p>Sistem Pelaporan Berjenjang: Satuan / Lanud &rarr; KODAU I, II, III &rarr; Markas Besar TNI Angkatan Udara</p>
-                </div>
-            </div>
-            <div class="header-kanan">
-                <span class="badge-kodau-top">
-                    <span class="mini-emblem-box">
-                        <img src="Lambang_Koopsau_I.png.PNG" alt="Lambang KODAU I">
-                    </span>
-                    KODAU I
-                </span>
-                <span class="badge-kodau-top">
-                    <span class="mini-emblem-box">
-                        <img src="Lambang_Kodau II_.png" alt="Lambang KODAU II">
-                    </span>
-                    KODAU II
-                </span>
-                <span class="badge-kodau-top">
-                    <span class="mini-emblem-box">
-                        <img src="Lambang_Kodau III_.png" alt="Lambang KODAU III">
-                    </span>
-                    KODAU III
-                </span>
-            </div>
+  <div class="app-wrapper">
+    <!-- HEADER -->
+    <header class="top-header">
+      <div class="header-inner">
+        <div class="emblem-strip" aria-label="Lambang Satuan dan Program">
+          <div class="emblem-box" title="Logo SBP">
+            <img src="logo-sbp.png" alt="Logo SBP" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <span class="emblem-fallback">SBP</span>
+          </div>
+          <div class="emblem-box" title="Lambang Koopsau I">
+            <img src="Lambang_Koopsau_I.png.PNG" alt="Lambang Koopsau I" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <span class="emblem-fallback">KOOPSAU I</span>
+          </div>
+          <div class="emblem-box" title="Lambang Kodau II">
+            <img src="Lambang_Kodau II_.png" alt="Lambang Kodau II" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <span class="emblem-fallback">KODAU II</span>
+          </div>
+          <div class="emblem-box" title="Lambang Kodau III">
+            <img src="Lambang_Kodau III_.png" alt="Lambang Kodau III" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <span class="emblem-fallback">KODAU III</span>
+          </div>
         </div>
+
+        <div class="header-title-group">
+          <p class="eyebrow">STAF TERITORIAL TNI ANGKATAN UDARA • PABAN III / TAHWIL</p>
+          <h1>ARSIP KEGIATAN PROGRAM PABAN III / TAHWIL STERAU</h1>
+          <p class="subtitle">
+            Sistem Dokumentasi &amp; Pemantauan Program Semarak Dirgantara, Bintahwil, Ketahanan Pangan, Arsip Juknis, dan Doktrin Kompi Produksi Ketahanan Pangan
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <div id="syncBadge" class="sync-badge offline" title="Status Sinkronisasi Cloudflare Worker">
+            <span class="status-dot"></span>
+            <span id="syncText">Mode Lokal</span>
+          </div>
+          <button type="button" id="btnOpenWorkerModal" class="btn btn-secondary">
+            Konfigurasi Worker
+          </button>
+          <button type="button" id="btnAdminToggle" class="btn btn-primary">
+            Login Admin
+          </button>
+        </div>
+      </div>
     </header>
 
-    <!-- BILAH NAVIGASI -->
-    <nav class="au-nav" aria-label="Navigasi Utama">
-        <div class="wrapper nav-inner">
-            <ul class="nav-list">
-                <li><a href="#komando-wilayah">Komando Wilayah</a></li>
-                <li><a href="#bagian-input">Update Komoditas Lanud</a></li>
-                <li><a href="#bagian-output">Rekap &amp; Tabel Terpisah</a></li>
-                <li><a href="#tatacara-pengisian">Tata Cara Pengisian</a></li>
-                <li><a href="#narahubung-box">Narahubung</a></li>
-            </ul>
-        </div>
+    <!-- STATISTIK RINGKAS -->
+    <section class="stats-grid" aria-label="Ringkasan Arsip">
+      <div class="stat-card">
+        <span class="stat-label">Total Arsip</span>
+        <strong id="statTotal" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Semarak Dirgantara</span>
+        <strong id="statSemarak" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Bintahwil</span>
+        <strong id="statBintahwil" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Ketahanan Pangan</span>
+        <strong id="statPangan" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Juknis &amp; Doktrin Kompi</span>
+        <strong id="statDoktrin" class="stat-value">0</strong>
+      </div>
+    </section>
+
+    <!-- KATEGORI PROGRAM -->
+    <nav class="category-bar" aria-label="Filter Kategori Program">
+      <button type="button" class="cat-btn active" data-category="ALL">Semua Program</button>
+      <button type="button" class="cat-btn" data-category="SEMARAK DIRGANTARA">SEMARAK DIRGANTARA</button>
+      <button type="button" class="cat-btn" data-category="BINTAHWIL">BINTAHWIL</button>
+      <button type="button" class="cat-btn" data-category="KETAHANAN PANGAN">KETAHANAN PANGAN</button>
+      <button type="button" class="cat-btn" data-category="ARSIP JUKNIS">ARSIP JUKNIS</button>
+      <button type="button" class="cat-btn" data-category="DOKTRIN KOMPI PRODUKSI KETAHANAN PANGAN">
+        DOKTRIN KOMPI PRODUKSI KETAHANAN PANGAN
+      </button>
     </nav>
 
-    <!-- BILAH TULISAN BERJALAN -->
-    <div class="au-ticker-bar" role="region" aria-label="Informasi Utama TNI AU">
-        <div class="wrapper ticker-inner">
-            <div class="ticker-marquee-wrap" id="running-text-wrap">
-                <div class="ticker-track" id="running-text-track">STAF TERITORIAL TNI ANGKATAN UDARA</div>
-            </div>
+    <!-- PANEL KONTROL ADMIN (TERKUNCI SEBELUM LOGIN) -->
+    <section id="adminPanel" class="admin-panel hidden" aria-label="Panel Admin">
+      <div class="admin-header">
+        <div>
+          <h2 id="formTitle">Tambah Arsip Kegiatan Baru</h2>
+          <p class="admin-note">Mode Admin Aktif — Perubahan tersimpan ke Cloudflare Worker KV (dengan cadangan lokal).</p>
         </div>
+        <div class="admin-toolbar">
+          <button type="button" id="btnSyncNow" class="btn btn-secondary">Sinkronkan Worker</button>
+          <button type="button" id="btnExportJson" class="btn btn-secondary">Export JSON</button>
+          <label for="importJsonInput" class="btn btn-secondary file-label">Import JSON</label>
+          <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+          <button type="button" id="btnChangePassword" class="btn btn-warning">Ubah Password</button>
+          <button type="button" id="btnLogoutAdmin" class="btn btn-danger">Logout</button>
+        </div>
+      </div>
+
+      <form id="archiveForm" class="archive-form">
+        <input type="hidden" id="editId" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="programCategory">Kategori Program *</label>
+            <select id="programCategory" required>
+              <option value="SEMARAK DIRGANTARA">SEMARAK DIRGANTARA</option>
+              <option value="BINTAHWIL">BINTAHWIL</option>
+              <option value="KETAHANAN PANGAN">KETAHANAN PANGAN</option>
+              <option value="ARSIP JUKNIS">ARSIP JUKNIS</option>
+              <option value="DOKTRIN KOMPI PRODUKSI KETAHANAN PANGAN">DOKTRIN KOMPI PRODUKSI KETAHANAN PANGAN</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="activityDate">Tanggal Kegiatan / Dokumen *</label>
+            <input type="date" id="activityDate" required />
+          </div>
+
+          <div class="form-group">
+            <label for="statusBadge">Status Arsip</label>
+            <select id="statusBadge">
+              <option value="Terverifikasi">Terverifikasi</option>
+              <option value="Berjalan">Berjalan</option>
+              <option value="Draft">Draft</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="activityTitle">Judul Kegiatan / Dokumen *</label>
+            <input type="text" id="activityTitle" placeholder="Contoh: Sosialisasi Ketahanan Pangan & Kompi Produksi" required />
+          </div>
+
+          <div class="form-group">
+            <label for="locationUnit">Satuan / Lokasi (Kodau / Lanud / Wilayah)</label>
+            <input type="text" id="locationUnit" placeholder="Contoh: Lanud Abdulrachman Saleh / Kodau II" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="docNumber">Nomor Surat / Juknis / Doktrin</label>
+            <input type="text" id="docNumber" placeholder="Contoh: Juknis/Paban-III/XII/2026" />
+          </div>
+
+          <div class="form-group">
+            <label for="emblemPreset">Lambang Satuan Ditampilkan</label>
+            <select id="emblemPreset">
+              <option value="logo-sbp.png">Logo SBP (logo-sbp.png)</option>
+              <option value="Lambang_Koopsau_I.png.PNG">Lambang Koopsau I</option>
+              <option value="Lambang_Kodau II_.png">Lambang Kodau II</option>
+              <option value="Lambang_Kodau III_.png">Lambang Kodau III</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Ringkasan Pelaksanaan / Isi Dokumen *</label>
+          <textarea id="description" rows="3" placeholder="Tuliskan uraian singkat kegiatan, sasaran wilayah, atau pokok materi juknis/doktrin..." required></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="btnSubmitForm" class="btn btn-primary">Simpan Arsip</button>
+          <button type="button" id="btnCancelEdit" class="btn btn-secondary hidden">Batal Edit</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PENCARIAN & FILTER -->
+    <section class="toolbar-section" aria-label="Pencarian Arsip">
+      <div class="search-box">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Cari berdasarkan judul, satuan/lokasi, nomor dokumen, atau keterangan..."
+        />
+      </div>
+      <div class="filter-status">
+        <select id="statusFilter" aria-label="Filter Status">
+          <option value="ALL">Semua Status</option>
+          <option value="Terverifikasi">Terverifikasi</option>
+          <option value="Berjalan">Berjalan</option>
+          <option value="Draft">Draft</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- DAFTAR ARSIP -->
+    <main id="archiveList" class="archive-grid" aria-live="polite"></main>
+  </div>
+
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="loginModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="loginModalTitle">Autentikasi Admin PABAN III / TAHWIL</h3>
+        <button type="button" class="close-btn" data-close="loginModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="loginForm">
+        <p class="modal-desc">
+          Masukkan password admin untuk menambah, mengubah, menghapus, atau menyinkronkan data arsip.
+        </p>
+        <div class="form-group">
+          <label for="adminPasswordInput">Password Admin</label>
+          <input type="password" id="adminPasswordInput" placeholder="Masukkan password admin" required />
+          <small class="hint-text">Password default awal: <code>paban3sterau</code></small>
+        </div>
+        <p id="loginError" class="error-text hidden">Password salah. Silakan coba kembali.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="loginModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Masuk Admin</button>
+        </div>
+      </form>
     </div>
+  </div>
 
-    <!-- KONTEN UTAMA -->
-    <main class="wrapper">
-        <section id="komando-wilayah" class="visual-showcase" aria-label="Struktur Komando Kewilayahan">
-            <div class="visual-showcase-head">
-                <h2>STRUKTUR KOMANDO KEWILAYAHAN TNI ANGKATAN UDARA</h2>
-                <span id="tanggal-operasi-header" class="tag-gold-solid">WAKTU OPERASI</span>
-            </div>
-            <div class="emblem-strip">
-                <div class="emblem-box">
-                    <div class="emblem-card-media">
-                        <img src="Lambang_Koopsau_I.png.PNG" alt="Lambang KODAU I">
-                    </div>
-                    <div class="emblem-info">
-                        <strong>KODAU I &bull; Wilayah Barat (23 Lanud)</strong>
-                        <span>Koordinasi Satuan &amp; Lanud Wilayah Barat &rarr; Markas Besar TNI Angkatan Udara</span>
-                        <div class="emblem-clock">Waktu Setempat: <strong id="card-jam-wib">--:--:-- WIB</strong></div>
-                    </div>
-                </div>
-                <div class="emblem-box">
-                    <div class="emblem-card-media">
-                        <img src="Lambang_Kodau II_.png" alt="Lambang KODAU II">
-                    </div>
-                    <div class="emblem-info">
-                        <strong>KODAU II &bull; Wilayah Tengah (15 Lanud)</strong>
-                        <span>Koordinasi Satuan &amp; Lanud Wilayah Tengah &rarr; Markas Besar TNI Angkatan Udara</span>
-                        <div class="emblem-clock">Waktu Setempat: <strong id="card-jam-wita">--:--:-- WITA</strong></div>
-                    </div>
-                </div>
-                <div class="emblem-box">
-                    <div class="emblem-card-media">
-                        <img src="Lambang_Kodau III_.png" alt="Lambang KODAU III">
-                    </div>
-                    <div class="emblem-info">
-                        <strong>KODAU III &bull; Wilayah Timur (8 Lanud)</strong>
-                        <span>Koordinasi Satuan &amp; Lanud Wilayah Timur &rarr; Markas Besar TNI Angkatan Udara</span>
-                        <div class="emblem-clock">Waktu Setempat: <strong id="card-jam-wit">--:--:-- WIT</strong></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="kpi-strip" aria-label="Ringkasan Data Komoditas">
-            <div class="kpi-card kpi-navy">
-                <span class="kpi-label">Total Komoditas</span>
-                <strong id="kpi-jumlah" class="kpi-value">0 Data</strong>
-                <span class="kpi-sub">Sesuai filter aktif</span>
-            </div>
-            <div class="kpi-card kpi-emerald">
-                <span class="kpi-label">Total Luas Lahan</span>
-                <strong id="total-luas" class="kpi-value">0 M</strong>
-                <span class="kpi-sub">Satuan Meter (M)</span>
-            </div>
-            <div class="kpi-card kpi-gold">
-                <span class="kpi-label">Total Hasil Panen</span>
-                <strong id="total-hasil" class="kpi-value">0 Ton</strong>
-                <span class="kpi-sub">Satuan Ton</span>
-            </div>
-            <div class="kpi-card kpi-sky">
-                <span class="kpi-label">Total Populasi Ternak/Ikan</span>
-                <strong id="total-ekor" class="kpi-value">0 Ekor</strong>
-                <span class="kpi-sub">Peternakan &amp; Perikanan</span>
-            </div>
-        </section>
-
-        <div id="layout-utama" class="grid-layout">
-            <div class="kolom-kiri">
-                <section id="bagian-input" class="panel panel-input" aria-label="Form Update Semua Komoditas Lanud">
-                    <div class="panel-head">
-                        <h2 id="judul-form">Update Semua Komoditas Lanud</h2>
-                        <span class="panel-tag tag-gold">UPDATE MASSAL</span>
-                    </div>
-                    <form id="form-pangan">
-                        <div class="field-row">
-                            <div class="field">
-                                <label for="kodau">KODAU *</label>
-                                <select id="kodau" required>
-                                    <option value="">-- Pilih KODAU --</option>
-                                    <option value="KODAU I">KODAU I</option>
-                                    <option value="KODAU II">KODAU II</option>
-                                    <option value="KODAU III">KODAU III</option>
-                                </select>
-                            </div>
-                            <div class="field">
-                                <label for="lanud">Satuan / Lanud *</label>
-                                <select id="lanud" required disabled>
-                                    <option value="">-- Pilih KODAU Terlebih Dahulu --</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="field-row">
-                            <div class="field">
-                                <label for="tanggal">Tanggal Update *</label>
-                                <input type="date" id="tanggal" required>
-                            </div>
-                            <div class="field">
-                                <label for="pelapor">Perwira / Petugas Pelapor *</label>
-                                <input type="text" id="pelapor" placeholder="Pangkat, Nama, NRP" required>
-                            </div>
-                        </div>
-                        <div class="bulk-komoditas-box">
-                            <div class="bulk-komoditas-header">
-                                <div>
-                                    <strong>Daftar Komoditas Lanud (Update Sekaligus)</strong>
-                                    <p class="hint-text bulk-komoditas-hint">Pilih KODAU &amp; Lanud untuk memuat semua komoditas sekaligus. Satuan <strong>Ekor</strong> hanya berlaku untuk <strong>Peternakan</strong> &amp; <strong>Perikanan</strong>.</p>
-                                </div>
-                                <button type="button" id="btn-tambah-komoditas-row" class="btn-sync-top">+ Komoditas</button>
-                            </div>
-                            <div id="bulk-komoditas-list" class="bulk-komoditas-list">
-                                <p class="bulk-empty">Silakan pilih <strong>KODAU</strong> dan <strong>Satuan / Lanud</strong> terlebih dahulu.</p>
-                            </div>
-                        </div>
-                        <div class="form-actions">
-                            <button type="submit" id="btn-simpan-form" class="btn-submit">Simpan Semua Komoditas Lanud</button>
-                            <button type="button" id="btn-batal-edit" class="btn-batal" hidden>Reset</button>
-                        </div>
-                    </form>
-                </section>
-
-                <aside id="narahubung-box" class="panel panel-kontak" aria-label="Narahubung">
-                    <div class="panel-head">
-                        <h2>Narahubung</h2>
-                        <span class="panel-tag tag-sky">KONTAK RESMI</span>
-                    </div>
-                    <div class="kontak-item">
-                        <strong>Kapten Kes Suyanto</strong>
-                        <a href="tel:081322516078">No. HP / WA: 081322516078</a>
-                    </div>
-                    <div class="kontak-item">
-                        <strong>Sertu Aditya Rachma Wijaya</strong>
-                        <a href="tel:085701297615">No. HP / WA: 085701297615</a>
-                    </div>
-                </aside>
-            </div>
-
-            <section id="bagian-output" class="panel panel-output" aria-label="Output Data Laporan">
-                <div class="output-top">
-                    <div class="panel-head output-title">
-                        <h2>Tabel Komoditas Terpisah Per Lanud</h2>
-                    </div>
-                    <div class="output-actions">
-                        <button type="button" id="btn-expand-all" class="btn-lebar">Buka Semua</button>
-                        <button type="button" id="btn-collapse-all" class="btn-lebar">Ringkas Semua</button>
-                        <button type="button" id="btn-toggle-lebar" class="btn-lebar" aria-pressed="false">Perlebar Area</button>
-                        <button type="button" id="btn-download-excel" class="btn-excel">Download Excel</button>
-                    </div>
-                </div>
-                <div id="aktivitas-terbaru" class="aktivitas-bar" aria-live="polite">
-                    Rekapitulasi data komoditas dalam tabel terpisah per satuan / Lanud.
-                </div>
-                <div class="filter-row">
-                    <select id="filter-kodau" aria-label="Filter KODAU">
-                        <option value="ALL">Semua KODAU</option>
-                        <option value="KODAU I">KODAU I</option>
-                        <option value="KODAU II">KODAU II</option>
-                        <option value="KODAU III">KODAU III</option>
-                    </select>
-                    <select id="filter-lanud" aria-label="Filter Satuan atau Lanud">
-                        <option value="ALL">Semua Lanud</option>
-                    </select>
-                    <input
-                        type="text"
-                        id="filter-cari"
-                        aria-label="Cari Lanud atau Komoditas"
-                        placeholder="Cari Lanud / Komoditas (mis. Halim padi, gurame)..."
-                    >
-                </div>
-                <div class="legend-strip" aria-label="Keterangan Sektor dan Kondisi">
-                    <span class="legend-item"><i class="dot dot-pertanian"></i>Pertanian</span>
-                    <span class="legend-item"><i class="dot dot-perkebunan"></i>Perkebunan</span>
-                    <span class="legend-item"><i class="dot dot-peternakan"></i>Peternakan</span>
-                    <span class="legend-item"><i class="dot dot-perikanan"></i>Perikanan</span>
-                    <span class="legend-item"><i class="dot dot-sesuai"></i>Kondisi Sesuai</span>
-                    <span class="legend-item"><i class="dot dot-tidak-sesuai"></i>Tidak Sesuai</span>
-                </div>
-                <p class="hint-text">
-                    Setiap Lanud berdiri pada <strong>tabel terpisah</strong> dengan nomor urut utama satuan serta cabang komoditas di dalamnya. Seluruh sel tabel bersifat <strong>baca-saja</strong>; perubahan dilakukan melalui tombol <strong>Update Lanud</strong>.
-                </p>
-
-                <div id="lanud-tables-container" class="lanud-tables-container" aria-live="polite"></div>
-
-                <article id="tatacara-pengisian" class="tatacara-box">
-                    <h3>Tata Cara Pengisian &amp; Update Data</h3>
-                    <ol class="tatacara-list">
-                        <li><strong>Klik Update Lanud:</strong> Seluruh tabel dikunci baca-saja agar tidak berubah tak sengaja. Klik tombol <strong>Update Lanud</strong> pada blok satuan untuk memuat seluruh komoditasnya ke form.</li>
-                        <li><strong>Tambah Komoditas Bila Perlu:</strong> Klik tombol <strong>+ Komoditas</strong> jika ada komoditas tambahan di Lanud tersebut.</li>
-                        <li><strong>Isi Tanggal, Pelapor, Luas (M) &amp; Hasil Panen (Ton):</strong> Masukkan tanggal update, identitas pelapor, tanggal masa tanam/panen, luas lahan (<strong>M</strong>), dan hasil panen (<strong>Ton</strong>) pada masing-masing komoditas. Kolom <strong>Ekor</strong> hanya berlaku untuk <strong>Peternakan</strong> &amp; <strong>Perikanan</strong>.</li>
-                        <li><strong>Simpan Sekaligus:</strong> Klik <strong>Simpan Semua Komoditas Lanud</strong> agar seluruh komoditas Lanud ter-update bersamaan dan otomatis terhitung pada KPI &amp; rekap Markas Besar TNI Angkatan Udara.</li>
-                        <li><strong>Filter, Lipat/Buka &amp; Download Excel:</strong> Saring berdasarkan KODAU, Lanud, atau komoditas, gunakan tombol <strong>Buka/Ringkas Semua</strong>, lalu klik <strong>Download Excel</strong> untuk mengunduh rekap data.</li>
-                    </ol>
-                </article>
-            </section>
+  <!-- MODAL UBAH PASSWORD ADMIN -->
+  <div id="passwordModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="passwordModalTitle">Ubah Password Admin</h3>
+        <button type="button" class="close-btn" data-close="passwordModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="passwordForm">
+        <div class="form-group">
+          <label for="currentPasswordInput">Password Saat Ini</label>
+          <input type="password" id="currentPasswordInput" required />
         </div>
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="au-footer">
-        <div class="wrapper footer-inner">
-            <div class="footer-brand-left">
-                <span class="footer-logo-frame">
-                    <img src="LOGO STERAU.png.png" alt="Logo Markas Besar TNI Angkatan Udara" class="footer-sterau-logo">
-                </span>
-                <strong>MARKAS BESAR TNI ANGKATAN UDARA &bull; SWA BHUWANA PAKSA</strong>
-            </div>
-            <span>Dashboard Pelaporan Berjenjang TNI Angkatan Udara</span>
+        <div class="form-group">
+          <label for="newPasswordInput">Password Baru (minimal 6 karakter)</label>
+          <input type="password" id="newPasswordInput" minlength="6" required />
         </div>
-    </footer>
+        <div class="form-group">
+          <label for="confirmPasswordInput">Konfirmasi Password Baru</label>
+          <input type="password" id="confirmPasswordInput" minlength="6" required />
+        </div>
+        <p id="passwordFeedback" class="error-text hidden"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="passwordModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="script.js?v=20261215a"></script>
+  <!-- MODAL KONFIGURASI CLOUDFLARE WORKER -->
+  <div id="workerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="workerModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="workerModalTitle">Konfigurasi Cloudflare Worker</h3>
+        <button type="button" class="close-btn" data-close="workerModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="workerForm">
+        <p class="modal-desc">
+          Masukkan URL endpoint Cloudflare Worker Anda (contoh: <code>https://arsip-paban3-sterau.akun-anda.workers.dev</code>).
+        </p>
+        <div class="form-group">
+          <label for="workerUrlInput">URL Cloudflare Worker</label>
+          <input
+            type="url"
+            id="workerUrlInput"
+            placeholder="https://nama-worker.subdomain.workers.dev"
+          />
+          <small class="hint-text">
+            Jika dikosongkan, aplikasi tetap berjalan menggunakan penyimpanan browser (<code>localStorage</code>).
+          </small>
+        </div>
+        <p id="workerStatusMessage" class="hint-text"></p>
+        <div class="modal-actions">
+          <button type="button" id="btnTestWorker" class="btn btn-secondary">Tes Koneksi</button>
+          <button type="submit" class="btn btn-primary">Simpan URL</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL ARSIP -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="detailTitle">Detail Arsip Kegiatan</h3>
+        <button type="button" class="close-btn" data-close="detailModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div id="detailBody" class="detail-body"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" data-close="detailModal">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
